@@ -8,7 +8,7 @@ Pick up to nine ski resorts and download a poster of their piste maps: pistes an
 an engraved mountain for each map. Add GPX or FIT files and your own runs are drawn on it. Everything happens in the
 browser.
 
-**[Try it](https://xinyangwuethz.github.io/ski/make/)** · [Full demo (MP4, 54 seconds)](https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo.mp4)
+**[Try it](https://xinyangwuethz.github.io/ski/make/)** · [Download the demo (MP4, 54 seconds)](https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo.mp4)
 
 <a href="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo.mp4">
   <picture>
@@ -17,8 +17,11 @@ browser.
   </picture>
 </a>
 
-<img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/example.jpg" alt="A poster of three ski resorts, each with its mountain above and its piste map below" width="54%">
-<img src="https://github.com/user-attachments/assets/e2c80a7c-6d27-4789-94dc-df6c7e1714a8" alt="A ski poster sized for a phone screen" width="43%">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/example.jpg" alt="Portrait poster of three Swiss ski resorts" width="25%">
+  <img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/landscape.jpg" alt="Landscape poster with ski tracks at Saas Fee, Stubaier Gletscher and Zinal / Grimentz" width="50%">
+  <img src="https://github.com/user-attachments/assets/e2c80a7c-6d27-4789-94dc-df6c7e1714a8" alt="Phone wallpaper showing the same three ski days" width="20%">
+</p>
 
 ## Run it yourself
 
