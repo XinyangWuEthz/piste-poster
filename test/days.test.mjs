@@ -16,6 +16,7 @@ const hike = Array.from({ length: 960 }, (_, k) => ({ lon: 7.7, lat: 46 + k * 1e
 test('the reasons a file is left out', () => assert.deepEqual(REASONS, {
   unreadable: 'could not read', notSki: 'not a ski day', noResort: 'no resort found', duplicate: 'already added',
   folder: 'could not read the whole folder', notGarmin: 'not a Garmin ski activity',
+  noParser: 'the FIT reader did not load, reload the page and add the file again',
 }));
 
 test('a GPX ski day', () => {

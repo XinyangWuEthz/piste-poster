@@ -143,20 +143,24 @@ test('edge tracks stay inside the public box and the crop does not change pre-tr
   assert.ok(panelNumbers([day], p, () => 1).km > 9);
 });
 
-test('picks whose boxes overlap form one panel; others follow in pick order', () => {
-  const g = groupPicks([zermatt, verbier, saas]);
-  assert.equal(g.length, 2);
-  assert.deepEqual(g[0].entries.map(e => e.id), [zermatt.id, saas.id]);
-  assert.deepEqual(g[1].entries.map(e => e.id), [verbier.id]);
+test('neighbours whose boxes only touch or overlap at an edge keep a map each', () => {
+  const picks = [real('Melchsee-Frutt'), zermatt, real('Stubaier Gletscher'), saas, real('Zinal / Grimentz')];
+  assert.deepEqual(groupPicks(picks).map(g => g.entries.map(e => e.name)), picks.map(e => [e.name]));
+});
+
+test('resorts that are mostly the same area share a map around both', () => {
+  const g = groupPicks([courchevel, verbier, trois]);
+  assert.deepEqual(g.map(x => x.entries.map(e => e.id)), [[courchevel.id, trois.id], [verbier.id]], 'one inside the other');
   assert.deepEqual(g[0].box, {
-    w: Math.min(zermatt.box[0], saas.box[0]), s: Math.min(zermatt.box[1], saas.box[1]),
-    e: Math.max(zermatt.box[2], saas.box[2]), n: Math.max(zermatt.box[3], saas.box[3]),
+    w: Math.min(trois.box[0], courchevel.box[0]), s: Math.min(trois.box[1], courchevel.box[1]),
+    e: Math.max(trois.box[2], courchevel.box[2]), n: Math.max(trois.box[3], courchevel.box[3]),
   });
+  assert.equal(groupPicks([zermatt, valtournenche]).length, 1, 'three quarters shared');
 });
 
 test('group order follows the first pick of each group', () => {
-  const g = groupPicks([verbier, zermatt, saas]);
-  assert.deepEqual(g.map(x => x.entries[0].id), [verbier.id, zermatt.id]);
+  assert.deepEqual(groupPicks([verbier, zermatt, saas]).map(x => x.entries[0].id), [verbier.id, zermatt.id, saas.id]);
+  assert.deepEqual(groupPicks([trois, verbier, courchevel]).map(x => x.entries[0].id), [trois.id, verbier.id]);
 });
 
 test('statistics skip a resort lying inside a larger picked one', () => {

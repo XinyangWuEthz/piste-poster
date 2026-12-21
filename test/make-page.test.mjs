@@ -111,7 +111,7 @@ test('your days: a drop area with a file picker, the list, Clear all and a note 
   const input = html.match(/<input[^>]*id="days-input"[^>]*>/)?.[0] ?? '';
   assert.match(input, /type="file"/);
   assert.match(input, /\smultiple/);
-  assert.match(input, /accept="\.gpx,\.fit,\.csv,\.gz"/);
+  assert.doesNotMatch(input, /accept/, 'iPhones grey out the .fit files a filter names');
   assert.match(html, /<label[^>]*for="days-input"[^>]*>choose files<\/label>/);
   assert.match(html, /<ul[^>]*id="days-list"/);
   assert.match(html, /<div[^>]*id="days-order-field"[^>]*\shidden/);

@@ -84,9 +84,10 @@ it), on `:root` or any element around the tool. Leave out `fonts.css` if you alr
 ## What it does
 
 - **Your days.** Drop GPX or FIT files (also gzipped, and whole folders, but not zip archives). Each day is matched to a
-  resort, and its runs and lifts are drawn over grey pistes with the days, distance and descent. The first and last 300 m
-  of a track are cut off, so a poster does not show where you stayed. The same goes for the 300 m around a break in the
-  recording: 30 minutes or more, or 5 minutes or more if it goes on at the same place.
+  resort, and its runs and lifts are drawn over grey pistes with the days, distance and descent. Every resort
+  has a map of its own; two share one only if at least half of the smaller one's area lies in the other. The first and
+  last 300 m of a track are cut off, so a poster does not show where you stayed. The same goes for the 300 m around a
+  break in the recording: 30 minutes or more, or 5 minutes or more if it goes on at the same place.
 - **Garmin CSV.** The CSV that Garmin Connect exports for one ski activity adds its numbers. It has no positions and no
   date, so you set the date and the resort yourself.
 - **Your words.** Click any text on the preview to change it. Only the data credit is fixed, because OpenStreetMap's

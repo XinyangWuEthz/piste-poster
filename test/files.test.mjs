@@ -58,7 +58,8 @@ test('files that cannot be read give the reason, never an error', async () => {
   const junk = Uint8Array.from({ length: 500 }, (_, k) => (k * 97 + 13) % 256);
   assert.deepEqual(await readDays(new File([junk], 'junk.fit')), unreadable);
   assert.deepEqual(await readDays(new File([], 'empty.fit')), unreadable);
-  assert.deepEqual(await readDays(new File([fitBytes(skiPoints())], 'a.fit'), { loadFit: async () => { throw new Error('offline'); } }), unreadable);
+  assert.deepEqual(await readDays(new File([fitBytes(skiPoints())], 'a.fit'), { loadFit: async () => { throw new Error('offline'); } }), { days: [], reason: REASONS.noParser },
+    'the reader did not arrive: the file is not to blame');
   assert.deepEqual(await readDays({ name: 'gone.gpx', arrayBuffer: async () => { throw new Error('gone'); } }), unreadable);
 });
 

@@ -153,7 +153,7 @@ export function sizeFor(frame, mPerUnit, refLat) {
 
 const frameKey = f => `${f.w},${f.s},${f.e},${f.n}`;
 
-/** Picks → numbered panels (overlapping picks share one), the ridge band (one print per panel; none without
+/** Picks → numbered panels (picks of mostly the same area share one), the ridge band (one print per panel; none without
  *  panels) and the statistics. The old two-argument form accepts a Map of custom texts. */
 export function planPoster(picks, days = [], texts) {
   if (days instanceof Map) { texts = days; days = []; }
@@ -265,15 +265,16 @@ const blankSvg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 const daysOn = (panel, days) => days.filter(d => panel.entries.some(e => d.resorts.includes(e.id)));
 
 function composePanels(plan, terrain, pistes, memo, days, texts) {
-  const used = new Map(), panelCountOf = day => plan.panels.filter(p => daysOn(p, [day]).length).length;
+  const used = new Map(), panelsOf = day => plan.panels.filter(p => daysOn(p, [day]).length), panelCountOf = day => panelsOf(day).length;
   const panels = plan.panels.map(p => {
+    const countedOn = day => { const on = panelsOf(day); return on.slice(0, on.indexOf(p)).map(q => q.box); };
     const own = daysOn(p, days);
     const parsed = p.entries.map(e => pistes.get(e.id)).filter(Boolean);
     const key = `${p.key}|${frameKey(p.frame)}|${JSON.stringify(p.entries.map(e => e.name))}|${p.entries.map(e => (pistes.has(e.id) ? `${e.id}#${serialOf(pistes.get(e.id))}` : `-${e.id}`)).join(',')}`
-      + (own.length ? `|days:${own.map(d => `${d.id}/${panelCountOf(d)}`).join(',')}` : '');
+      + (own.length ? `|days:${own.map(d => `${d.id}/${panelCountOf(d)}/${countedOn(d).map(frameKey).join('+')}`).join(',')}` : '');
     const drawn = memo?.get(key) ?? {
       ...panelDrawing(p, parsed, own.filter(d => d.drawn)), marks: panelMarks(p, parsed),
-      totals: own.length ? panelNumbers(own, p, panelCountOf) : undefined,
+      totals: own.length ? panelNumbers(own, p, panelCountOf, countedOn) : undefined,
     };
     used.set(key, drawn);
     return {

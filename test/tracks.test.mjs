@@ -147,3 +147,13 @@ test('a short wait, or a lift that was not recorded, is no break: the runs keep 
   assert.ok(nearestWithBreak({ pause: 120 }) < 300, 'waiting for a lift');
   assert.ok(nearestWithBreak({ pause: 900, moved: 0.05 }) < 300, 'a gondola between two recorded runs');
 });
+
+test('a run where two maps of one day overlap counts on the first of them only', () => {
+  const day = gpxDay(), box = { w: 7, e: 8.5, s: 45, n: 47 };
+  const alone = panelNumbers([day], { box }, () => 2);
+  assert.ok(alone.km > 0);
+  assert.deepEqual(panelNumbers([day], { box }, () => 2, () => [box]), { days: 1, km: 0, m: 0 });
+  const mid = day.drawn.runs[0][Math.floor(day.drawn.runs[0].length / 2)].lat;
+  const north = { ...box, s: mid }, first = panelNumbers([day], { box: north }, () => 2), rest = panelNumbers([day], { box }, () => 2, () => [north]);
+  assert.ok(first.km > 0 && rest.km > 0 && first.km + rest.km <= alone.km + 1e-9);
+});

@@ -45,6 +45,18 @@ export function clipToFrame(segments, { w, e, s, n }) {
   return out;
 }
 
+// The parts of the lines in none of the boxes.
+function clipOutside(segments, boxes) {
+  const inside = p => boxes.some(b => p.lon >= b.w && p.lon <= b.e && p.lat >= b.s && p.lat <= b.n), out = [];
+  for (const seg of segments) {
+    let cur = [];
+    const flush = () => { if (cur.length >= 2) out.push(cur); cur = []; };
+    for (const p of seg) if (inside(p)) flush(); else cur.push(p);
+    flush();
+  }
+  return out;
+}
+
 /** One day is drawn strongly; a season lets overlapping runs build the density instead of filling in. */
 export const runOpacity = dayCount => Math.round(Math.max(0.3, 0.9 / Math.sqrt(dayCount)) * 100) / 100;
 
@@ -73,13 +85,13 @@ function measure(runs) {
 
 /** The numbers of the prepared days on a panel. panelCountOf(day): how many panels it is drawn on. A day on one panel
  *  counts the watch's totals, else its runs before trimming; a day on several gives each panel the runs drawn there,
- *  so no kilometre counts twice. A day may have totals alone (a Garmin CSV, at one resort). Only what is inside the frame is measured: the drive home is not skied. */
-export function panelNumbers(days, panel, panelCountOf) {
+ *  less what lies in countedOn(day), the boxes of the panels before it, so no kilometre counts twice. A day may have totals alone (a Garmin CSV, at one resort). Only what is inside the frame is measured: the drive home is not skied. */
+export function panelNumbers(days, panel, panelCountOf, countedOn = () => []) {
   let distance = 0, descent = 0;
   for (const day of days) {
     // Zooming the view must not change totals or count travel outside the resort.
     const measured = part => measure(clipToFrame(part.runs, panel.box ?? panel.frame));
-    const t = panelCountOf(day) > 1 ? measured(day.drawn) : day.totals ?? measured(day.full);
+    const t = panelCountOf(day) > 1 ? measured({ runs: clipOutside(day.drawn.runs, countedOn(day)) }) : day.totals ?? measured(day.full);
     distance += t.distance;
     descent += t.descent;
   }

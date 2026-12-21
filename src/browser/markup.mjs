@@ -36,12 +36,13 @@ const picker = () => `
 </section>`;
 
 // A drop area with a file picker (a drop anywhere on the page counts) and the list of what was read.
+// The picker has no accept filter: iOS does not know .fit and greys the files out. Others are counted as ignored.
 const days = () => `
   <section class="days" aria-label="Your days">
     <p class="field-label">Your days</p>
     <div id="days-drop" class="drop">
       <p>Drop GPX, FIT or CSV files here, or
-        <input id="days-input" type="file" multiple accept=".gpx,.fit,.csv,.gz"><label for="days-input">choose files</label></p>
+        <input id="days-input" type="file" multiple><label for="days-input">choose files</label></p>
       <p class="small">Export them from your watch or Strava. Folders work too.</p>
       <p class="small">A Garmin activity CSV adds only its numbers, no runs on the map.</p>
     </div>

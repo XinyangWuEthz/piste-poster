@@ -7,6 +7,7 @@ export const SKI_SPORTS = ['alpine_skiing', 'snowboarding'];
 export const REASONS = {
   unreadable: 'could not read', notSki: 'not a ski day', noResort: 'no resort found', duplicate: 'already added',
   folder: 'could not read the whole folder', notGarmin: 'not a Garmin ski activity',
+  noParser: 'the FIT reader did not load, reload the page and add the file again',
 };
 const none = reason => ({ days: [], reason });
 

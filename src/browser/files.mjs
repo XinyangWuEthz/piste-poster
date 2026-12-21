@@ -12,22 +12,25 @@ export const activityNumber = name => /(?:^|_)(\d{9,})(?=[_. ])/.exec(name)?.[1]
 // The parser is large, so it is fetched only when a FIT file is read.
 const loadFitParser = () => import('fit-file-parser');
 
-async function parseFit(bytes, loadFit) {
-  const mod = await loadFit();
+async function parseFit(bytes, mod) {
   const FitParser = mod.default?.default ?? mod.default;
   // the options the Atlas build reads its own recordings with
   return new FitParser({ force: true, lengthUnit: 'm', mode: 'list' }).parseAsync(bytes);
 }
 
 /** One file → { days, reason } as daysFromGpx / daysFromFit; a Garmin CSV has no day but adds totals ({ distance,
- *  descent }). Never rejects: whatever goes wrong is REASONS.unreadable. */
+ *  descent }). Never rejects: whatever goes wrong is REASONS.unreadable, except a FIT parser that could not be fetched
+ *  (offline, or a page left open while the site changed), which says nothing about the file. */
 export async function readDays(file, { loadFit = loadFitParser } = {}) {
   if (file.unfinished) return { days: [], reason: REASONS.folder };
   try {
     const [, kind, gz] = file.name.match(TRACK_FILE);
     let bytes = await file.arrayBuffer();
     if (gz) bytes = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    if (kind.toLowerCase() === 'fit') return daysFromFit(await parseFit(bytes, loadFit));
+    if (kind.toLowerCase() === 'fit') {
+      const parser = await loadFit().catch(() => null);
+      return parser ? daysFromFit(await parseFit(bytes, parser)) : { days: [], reason: REASONS.noParser };
+    }
     const text = new TextDecoder().decode(bytes);
     if (kind.toLowerCase() === 'gpx') return daysFromGpx(text);
     const totals = totalsFromCsv(text);

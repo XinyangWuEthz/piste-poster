@@ -437,7 +437,7 @@ test('the Mountains row: waiting, loading, drawn, or unavailable; no row without
 
 // The ridge pipeline with stubbed tiles and worker: run() calls wait until the test answers them.
 const ALPHA = { id: 'ja', name: 'Alpha', box: [140.6, 42.8, 140.75, 42.9], at: [140.65, 42.85], country: 'Japan', top: 1200, km: { easy: 10 } };
-const BETA = { id: 'jb', name: 'Beta', box: [140.7, 42.85, 140.8, 42.95], at: [140.75, 42.9], country: 'Japan', top: 1100, km: { easy: 5 } };
+const BETA = { id: 'jb', name: 'Beta', box: [140.65, 42.82, 140.8, 42.92], at: [140.75, 42.9], country: 'Japan', top: 1100, km: { easy: 5 } };
 const parsed = (...peaks) => ({ pistes: [], lifts: [], peaks });
 const tick = async (n = 5) => { for (let i = 0; i < n; i++) await new Promise(r => setImmediate(r)); };
 

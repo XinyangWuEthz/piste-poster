@@ -1,5 +1,4 @@
 // Poster model: which picks share a panel, the statistics row, per-map scale rules.
-import { mergeOverlapping } from './panels.mjs';
 import { boundsOf } from './overview.mjs';
 import { clipToFrame } from './tracks.mjs';
 
@@ -77,13 +76,31 @@ function zoomFor(box, mPerUnit) {
 
 const stepFor = (steps, min) => steps.find(s => s >= min);
 
-/** Picks → panels: entries whose boxes overlap share one; panels in pick order of their first entry. */
+/** How much of the smaller box lies in the other, 0 to 1. */
+function shared(a, b) {
+  const w = Math.min(a.e, b.e) - Math.max(a.w, b.w), h = Math.min(a.n, b.n) - Math.max(a.s, b.s);
+  return w > 0 && h > 0 ? w * h / Math.min(area(a), area(b)) : 0;
+}
+
+/** Picks → panels, in pick order of their first entry. Resorts share a map when it would show mostly the same area
+ *  twice (Courchevel in Les Trois Vallées). Neighbours that only meet at the edge (Zermatt and Saas Fee) keep their
+ *  own: one map around both is too coarse for the runs. */
 export function groupPicks(entries) {
-  const merged = mergeOverlapping(entries.map(e => ({ resorts: [e], ...toBox(e) })));
+  const groups = [];
+  for (const e of entries) {
+    const box = toBox(e), near = groups.filter(g => g.some(o => shared(toBox(o), box) >= 0.5));
+    if (!near.length) { groups.push([e]); continue; }
+    near[0].push(...near.slice(1).flat(), e);
+    for (const g of near.slice(1)) groups.splice(groups.indexOf(g), 1);
+  }
   const rank = new Map(entries.map((e, i) => [e, i]));
-  return merged
-    .map(m => ({ entries: [...m.resorts].sort((a, b) => rank.get(a) - rank.get(b)), box: { w: m.w, s: m.s, e: m.e, n: m.n } }))
-    .sort((a, b) => rank.get(a.entries[0]) - rank.get(b.entries[0]));
+  return groups.map(g => {
+    const boxes = g.map(toBox), edge = (f, k) => f(...boxes.map(b => b[k]));
+    return {
+      entries: g.sort((a, b) => rank.get(a) - rank.get(b)),
+      box: { w: edge(Math.min, 'w'), s: edge(Math.min, 's'), e: edge(Math.max, 'e'), n: edge(Math.max, 'n') },
+    };
+  });
 }
 
 /** Resort count, piste km and top height; a resort ≥ 80 % inside a larger picked one is skipped. */
