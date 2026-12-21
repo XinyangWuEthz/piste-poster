@@ -11,6 +11,8 @@ browser.
 **[Try it](https://xinyangwuethz.github.io/ski/make/)**
 
 <img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/example.jpg" alt="A poster of three ski resorts, each with its mountain above and its piste map below" width="480">
+<img width="1080" height="1920" alt="ski-poster-phone (3)" src="https://github.com/user-attachments/assets/e2c80a7c-6d27-4789-94dc-df6c7e1714a8" />
+
 
 
 
