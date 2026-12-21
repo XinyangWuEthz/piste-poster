@@ -14,9 +14,6 @@ browser.
 
 
 
-https://github.com/user-attachments/assets/b21c5410-fcab-451e-a89b-15234e389ec6
-
-
 ## Run it yourself
 
 ```bash
