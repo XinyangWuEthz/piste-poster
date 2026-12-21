@@ -113,3 +113,25 @@ test('terrainSvg fade can be narrowed', () => {
   assert.match(svg, /<rect x="30" y="30" width="340" height="240"/);
   assert.match(svg, /stdDeviation="15"/);
 });
+
+// Heights from lo to hi, west to east.
+const slope = (lo, hi) => ({ w: 60, h: 60, data: Float32Array.from({ length: 3600 }, (_, k) => lo + (hi - lo) * (k % 60) / 59) });
+const rings = d => (d.match(/M/g) ?? []).length;
+
+test('contours start at 500 m unless the caller goes lower', () => {
+  assert.equal(contourPaths(slope(100, 480), 50), '');
+  assert.equal(rings(contourPaths(slope(110, 480), 50, 3, 0)), 7, '150 to 450 m');
+  assert.equal(rings(contourPaths(slope(-40, 120), 50, 3, 0)), 2, 'none at or below the sea');
+});
+
+test('going lower adds contours and moves none', () => {
+  const high = contourPaths(slope(220, 1480), 200), all = contourPaths(slope(220, 1480), 200, 3, 0);
+  assert.ok(all.endsWith(high));
+  assert.equal(rings(all), rings(high) + 1, '300 m, below 500, 700, …');
+});
+
+test('tilesFor can take in the pixels just past the box', () => {
+  const edge = 2 ** 12, lon = x => x / edge * 360 - 180, box = { w: lon(2140) + 1e-6, e: lon(2141) - 1e-6, s: 46.0, n: 46.01 };
+  assert.deepEqual([...new Set(tilesFor(box, 12).map(t => t.x))], [2140]);
+  assert.deepEqual([...new Set(tilesFor(box, 12, 2).map(t => t.x))], [2139, 2140, 2141]);
+});

@@ -1,13 +1,11 @@
 /* The poster tool's page. Every rule sits under .piste-poster, so none reaches the rest of a site.
    It draws no background: the paper colour is #fbfaf7. A site with a fixed header or a footer can set --poster-top (where
-   the preview sticks) and --poster-chrome (the height to keep free around it). */
+   the preview sticks) and --poster-chrome (the height to keep free around it), on the element or anywhere above it. */
 .piste-poster,
 .piste-poster * {
   box-sizing: border-box;
 }
 .piste-poster {
-  --poster-top: 24px;
-  --poster-chrome: 76px;
   color: #1b1d21;
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   line-height: 1.5;
@@ -70,7 +68,7 @@
   grid-column: 6 / -1;
   grid-row: 1 / 4;
   position: sticky;
-  top: var(--poster-top);
+  top: var(--poster-top, 24px);
   align-self: start;
   margin: 0 0 16px;
   min-width: 0;
@@ -208,8 +206,8 @@
 @media (min-width: 768px) {
   .piste-poster .sheet {
     /* The whole sheet stays in view, with the page's own header and footer and the 28px editing hint around it. */
-    width: min(100%, (100vh - var(--poster-chrome)) * var(--sheet-ratio, 1000 / 1414.2));
-    width: min(100%, (100dvh - var(--poster-chrome)) * var(--sheet-ratio, 1000 / 1414.2));
+    width: min(100%, (100vh - var(--poster-chrome, 76px)) * var(--sheet-ratio, 1000 / 1414.2));
+    width: min(100%, (100dvh - var(--poster-chrome, 76px)) * var(--sheet-ratio, 1000 / 1414.2));
   }
 }
 @media (max-width: 1023px) {

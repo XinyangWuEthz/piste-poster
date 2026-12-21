@@ -741,9 +741,22 @@ export const FONT_FILES = {
 };
 export const RESORTS_URL = new URL('../../data/resorts.json', import.meta.url).href;
 
-/** Brings the markup of posterHtml (markup.mjs) in doc to life. */
-export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS_URL } = {}) {
-  const $ = id => doc.getElementById(id);
+/** The page's font files: those given, the package's own for the rest. */
+export const fontFiles = own => Object.fromEntries(Object.entries(FONT_FILES).map(([k, url]) => [k, own?.[k] ?? url]));
+
+/** The tiles a panel's elevation grid reads. It rounds its size up and interpolates, so up to 1.5 pixels past the box. */
+export const terrainTiles = ({ box, zoom }) => tilesFor(box, zoom, 2);
+
+/** The cache key of a resort's pistes: the query is its box, which a newer resort list can change. */
+export const pistesKey = ({ id, box }) => `overpass:${id}:${box.join(',')}`;
+
+/** Brings the markup of posterHtml (markup.mjs) in root to life. root may be outside the page still, or in a shadow
+ *  root, and the page around it may use the same ids: everything is looked up inside root. → a function that stops
+ *  all work and lets go of the window. */
+export function start({ root, fonts, resortsUrl = RESORTS_URL }) {
+  const doc = root.ownerDocument, $ = id => root.querySelector(`#${id}`);
+  const focusedElement = () => root.getRootNode().activeElement ?? null;   // a shadow root has its own
+  const stopping = new AbortController(), { signal } = stopping;
   const ui = {
     byline: $('poster-byline'), bylineField: $('byline-field'),
     search: $('resort-search'), results: $('resort-results'), none: $('resort-none'), note: $('pick-note'), picks: $('picks'),
@@ -752,12 +765,13 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
     downloadNote: $('download-note'), phoneNote: $('phone-note'), fontNote: $('font-note'),
     days: $('days-list'), daysNote: $('days-note'), daysDrop: $('days-drop'), daysInput: $('days-input'), daysClear: $('days-clear'),
     daysOrder: $('days-order'), daysOrderField: $('days-order-field'),
-    sizes: doc.querySelectorAll('[data-size]'), orientation: $('orientation'), pdf: $('format-pdf'), paper: $('paper'), sharpness: $('sharpness'), cramped: $('cramped-note'), sheet: $('poster-preview').closest('.sheet'),
+    sizes: root.querySelectorAll('[data-size]'), orientation: $('orientation'), pdf: $('format-pdf'), paper: $('paper'), sharpness: $('sharpness'), cramped: $('cramped-note'), sheet: $('poster-preview').closest('.sheet'),
   };
-  const checked = name => doc.querySelector(`input[name="${name}"]:checked`)?.value;
-  const currentPage = () => pageFor(ui.paper.value, checked('orientation'), checked('design'));
+  const [formats, orientations, designs] = ['format', 'orientation', 'design'].map(name => [...root.querySelectorAll(`input[name="poster-${name}"]`)]);
+  const checked = group => group.find(r => r.checked)?.value;
+  const currentPage = () => pageFor(ui.paper.value, checked(orientations), checked(designs));
   const readControls = () => ({
-    format: checked('dl-format'), paper: ui.paper.value, orientation: checked('orientation'), design: checked('design'),
+    format: checked(formats), paper: ui.paper.value, orientation: checked(orientations), design: checked(designs),
   });
   const params = new URLSearchParams(location.search);
   const host = location.hostname;
@@ -798,7 +812,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
       endpoints: rotateTo(endpoints ?? ENDPOINTS, preferredEndpoint), signal, onAnswer: url => { preferredEndpoint = url; },
     });
     if (endpoints) return parsePistes(await ask());
-    const res = await cached(`overpass:${entry.id}`,
+    const res = await cached(pistesKey(entry),
       async () => new Response(JSON.stringify(await ask()), { headers: { 'content-type': 'application/json' } }),
       { maxAgeMs: PISTE_MAX_AGE_MS });
     return parsePistes(await res.json());
@@ -830,15 +844,19 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
     } finally { pistesBusy = false; }
   }
 
-  const terrainJobs = workerClient(() => new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' }));
+  const newWorker = () => {
+    signal.throwIfAborted();   // tiles that arrive after the end start nothing
+    return new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
+  };
+  const terrainJobs = workerClient(newWorker);
 
   async function drawTerrain(job, wide) {
-    const requested = tilesFor(job.box, job.zoom);
+    const requested = terrainTiles(job);
     const tiles = await fetchTiles(requested);
     const { frame, core } = wide && tiles.size === requested.length ? reliefFrame(job) : job;
     // The Map is not used again, so its buffers can be transferred (detached) rather than copied.
     const list = [...tiles].map(([k, a]) => [k, a.buffer]);
-    const terrain = { step: job.step, phoneStep: PHONE_CONTOUR.panel, fade: PANEL_FADE, core };
+    const terrain = { step: job.step, phoneStep: PHONE_CONTOUR.panel, lowest: 0, fade: PANEL_FADE, core };
     const r = await terrainJobs.run({ frame, mPerUnit: job.mPerUnit, refLat: job.refLat, zoom: job.zoom, terrain, tiles: list },
       list.map(([, b]) => b));
     return r.terrainSvg;
@@ -846,7 +864,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
 
   // The prints run in a worker of their own: a print never delays a panel's terrain. Removing a pick stops (and
   // so restarts) this worker if its print is the one being drawn.
-  const ridgeJobs = workerClient(() => new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' }));
+  const ridgeJobs = workerClient(newWorker);
   const ridges = ridgeWork({
     plan: () => state.plan, pistes: () => state.pistes,
     fetchTiles: list => fetchTiles(list), run: (msg, transfer) => ridgeJobs.run(msg, transfer), cancel: () => ridgeJobs.terminate(),
@@ -869,7 +887,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
           const svg = await drawTerrain(spec, job.wide);
           if (state.terrain.get(spec.key) === job) Object.assign(job, { status: 'ok', svg });
         } catch (e) {
-          console.warn(`ski poster: terrain ${spec.key}:`, e);
+          if (!signal.aborted) console.warn(`ski poster: terrain ${spec.key}:`, e);
           if (state.terrain.get(spec.key) === job) job.status = 'error';
         }
         renderStatus();
@@ -941,7 +959,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
   let lastPreview;
   function schedulePreview(delay = 150) {
     clearTimeout(previewTimer);
-    previewTimer = setTimeout(renderPreview, delay);
+    if (!signal.aborted) previewTimer = setTimeout(renderPreview, delay);
   }
   function renderPreview() {
     const has = state.picks.length > 0, page = currentPage();
@@ -996,8 +1014,8 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
   }
   function updateRow(key, label, status, onRetry) {
     const r = row(key, label);
-    const buttonHadFocus = !!r.button && doc.activeElement === r.button;
-    const rowHasFocus = doc.activeElement === r.li;
+    const buttonHadFocus = !!r.button && focusedElement() === r.button;
+    const rowHasFocus = focusedElement() === r.li;
     const className = `state ${status}`;
     const text = status === 'error' ? (onRetry.text ?? PISTES_FAILED) : STATUS_TEXT[status];
     if (r.text.className !== className) r.text.className = className;
@@ -1062,7 +1080,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
     for (const k of rows.keys()) if (!seen.has(k)) rows.delete(k);
     const now = [...ui.status.children];
     if (now.length !== items.length || items.some((li, i) => li !== now[i])) {
-      const focused = ui.status.contains(doc.activeElement) && doc.activeElement;
+      const focused = ui.status.contains(focusedElement()) && focusedElement();
       ui.status.replaceChildren(...items);
       if (focused) (focused.isConnected ? focused : ui.status.querySelector('.retry') ?? ui.download).focus({ preventScroll: true });
     }
@@ -1116,8 +1134,8 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
     ui.title.placeholder = suggested || 'Pick a resort first';
     if (!state.titleEdited) ui.title.value = suggested;
     ui.orientation.hidden = ui.pdf.hidden = screen;   // a screen is portrait, and never a PDF
-    if (!formatsFor(page).includes(checked('dl-format'))) doc.querySelector(`input[name="dl-format"][value="${formatsFor(page)[0]}"]`).checked = true;
-    const format = checked('dl-format');
+    if (!formatsFor(page).includes(checked(formats))) formats.find(r => r.value === formatsFor(page)[0]).checked = true;
+    const format = checked(formats);
     // Illustrator and Inkscape ignore the embedded @font-face data, so SVG downloads say which fonts to install
     ui.fontNote.hidden = format !== 'svg';
     ui.fontNote.textContent = screen ? printFontNote.replace(/PDF\.$/, 'JPG.') : printFontNote;
@@ -1288,7 +1306,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
     ui.daysOrderField.hidden = count < 2;
     const order = days.order();
     ui.daysOrder.value = order === 'custom' ? '' : order;
-    const focused = ui.days.contains(doc.activeElement) ? doc.activeElement : null;
+    const focused = ui.days.contains(focusedElement()) ? focusedElement() : null;
     for (const [id, { li }] of dayRows) if (!ids.has(id)) { li.remove(); dayRows.delete(id); }
     let position = 0;
     for (const [i, row] of rows.entries()) {
@@ -1301,7 +1319,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
       actions(row, position, count);
       if (!row.reason) position++;
     }
-    if (focused?.isConnected && focused !== doc.activeElement) focused.focus();
+    if (focused?.isConnected && focused !== focusedElement()) focused.focus();
     ui.daysClear.hidden = !rows.length && !ignored && !busy;
     const notes = [];
     if (state.indexFailed && filesAdded) notes.push(INDEX_FAILED);
@@ -1328,14 +1346,15 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
     over(true);
-  });
-  window.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false); });
+  }, { signal });
+  window.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false); }, { signal });
   window.addEventListener('drop', async e => {
     over(false);
     if (!carriesFiles(e)) return;
     e.preventDefault();
-    addFiles(await droppedFiles(e.dataTransfer));
-  });
+    const files = await droppedFiles(e.dataTransfer);
+    if (!signal.aborted) addFiles(files);
+  }, { signal });
 
   // ---- search: a combobox with a keyboard-navigable list ----
   // An empty box suggests the largest resorts on focus, click, an arrow key or when it is cleared; nothing is active
@@ -1408,7 +1427,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
   });
   ui.results.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the search box
   ui.search.addEventListener('blur', () => setTimeout(() => {
-    if (doc.activeElement !== ui.search) closeResults();
+    if (focusedElement() !== ui.search) closeResults();
   }, 150));
 
   ui.title.addEventListener('input', () => {
@@ -1416,9 +1435,9 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
     schedulePreview(300);
   });
 
-  for (const r of doc.querySelectorAll('input[name="dl-format"]')) r.addEventListener('change', renderDownloads);
+  for (const r of formats) r.addEventListener('change', renderDownloads);
   ui.byline.addEventListener('input', () => schedulePreview(200));
-  for (const el of [ui.paper, ...doc.querySelectorAll('input[name="orientation"], input[name="design"]')]) {
+  for (const el of [ui.paper, ...orientations, ...designs]) {
     el.addEventListener('change', () => {
       const page = renderDownloads();
       // Keep the SVG in place for A1–A4, without cancelling pending edits or map updates.
@@ -1429,7 +1448,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
 
   // ---- downloads ----
   let fontsPromise = null;
-  const loadFonts = () => (fontsPromise ??= Promise.all(Object.entries(fonts).map(async ([k, url]) => {
+  const loadFonts = () => (fontsPromise ??= Promise.all(Object.entries(fontFiles(fonts)).map(async ([k, url]) => {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
     return [k, base64(new Uint8Array(await res.arrayBuffer()))];
@@ -1485,19 +1504,21 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
       }
       ui.downloadNote.textContent = notes.join(' ');
     } catch (e) {
+      if (signal.aborted) return;
       console.error('ski poster: download', e);
       ui.downloadNote.textContent = 'The download could not be made, try again.';
     } finally {
       state.busy = false;
-      renderDownloads();
+      if (!signal.aborted) renderDownloads();
     }
   });
 
   // ---- the resort index ----
   picksChanged();
-  fetch(resortsUrl)
+  fetch(resortsUrl, { signal })
     .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
     .then(json => {
+      if (signal.aborted) return;
       state.index = json.resorts;
       state.byId = new Map(json.resorts.map(r => [r.id, r]));
       indexReady(state.index);
@@ -1505,6 +1526,7 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
       ui.search.placeholder = 'Zermatt, Niseko, Les Trois Vallées…';
     })
     .catch(e => {
+      if (signal.aborted) return;
       console.error('ski poster: resort index', e);
       ui.search.placeholder = 'Resort list unavailable';
       ui.note.textContent = INDEX_FAILED;
@@ -1512,4 +1534,14 @@ export function start({ doc = document, fonts = FONT_FILES, resortsUrl = RESORTS
       indexFailed(e);
       renderDays();
     });
+
+  return () => {
+    if (signal.aborted) return;
+    stopping.abort();
+    state.manual.clear();
+    days.clear();   // with no resort left, requests are aborted and the prints' object URLs revoked
+    clearTimeout(previewTimer);
+    terrainJobs.terminate();
+    ridgeJobs.terminate();
+  };
 }

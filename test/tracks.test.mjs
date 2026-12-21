@@ -124,3 +124,26 @@ test('amounts are written as on the poster', () => {
   assert.deepEqual(amounts({ km: 12.34, m: 3456 }), { km: '12.3', m: '3\u2009500' });
   assert.deepEqual(amounts({ km: 1234.5, m: 40 }), { km: '1\u2009235', m: '0' });
 });
+
+// The nearest drawn point to the door for two recordings joined into one day, the second `pause` seconds after the first.
+function nearestWithBreak({ pause, moved = 0 }) {
+  const am = skiPoints({ laps: 1 }), door = am[0];
+  const pm = skiPoints({ laps: 1, t0: am.at(-1).t + pause, lat: 46 + moved });
+  const { drawn } = prepareDay({ date: 'x', points: [...am, ...pm], totals: null });
+  const all = [...drawn.runs, ...drawn.lifts].flat();
+  assert.ok(all.some(p => p.t < pm[0].t) && all.some(p => p.t >= pm[0].t), 'both recordings are still drawn');
+  return Math.min(...all.map(p => haversineM(p, door)));
+}
+
+test('a break at the door is trimmed like the ends of the day', () => {
+  assert.ok(nearestWithBreak({ pause: 3600 }) >= 300);
+  assert.ok(nearestWithBreak({ pause: 600 }) >= 300);
+});
+
+test('a long break counts even when the next recording starts elsewhere', () =>
+  assert.ok(nearestWithBreak({ pause: 3600, moved: 0.05 }) >= 300));
+
+test('a short wait, or a lift that was not recorded, is no break: the runs keep their ends', () => {
+  assert.ok(nearestWithBreak({ pause: 120 }) < 300, 'waiting for a lift');
+  assert.ok(nearestWithBreak({ pause: 900, moved: 0.05 }) < 300, 'a gondola between two recorded runs');
+});

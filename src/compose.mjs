@@ -24,7 +24,9 @@ const COUNTRY_MIN = 7.5;   // the country line shrinks no further than this
 
 const r2 = v => Math.round(v * 100) / 100;
 const r3 = v => Math.round(v * 1000) / 1000;
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// XML allows no other characters, and one would spoil the whole file (a slide's line break is a vertical tab).
+const NOT_XML = /[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu;
+const esc = s => String(s).replace(NOT_XML, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = n => n.toLocaleString('en-US').replace(/,/g, '\u2009');   // as the Atlas: thin-space thousands
 const textW = (s, size, em = 0.56) => letters(s, em) * size * em;
 
@@ -355,7 +357,7 @@ const BAND_NUMERAL = 16;
 const numeralEdit = ({ key, numeral }) => ({ key: `numeral:${key}`, value: numeral });
 const numeralUnder = (x, y, entry) => text(x, y, esc(entry.numeral), { size: BAND_NUMERAL, family: FONDAMENTO, anchor: 'middle', halo: 3, edit: numeralEdit(entry) });
 const altText = alt => (alt === undefined || alt === null || alt === '' ? ''
-  : Number.isFinite(Number(alt)) ? fmt(Math.round(Number(alt))) : String(alt));
+  : /^\d+$/.test(alt) || Number.isFinite(alt) ? fmt(Math.round(alt)) : String(alt));   // "4.478" stays as written
 
 function summit(entry, texts) {
   const key = `summit:${entry.key}`, own = written(texts, key);

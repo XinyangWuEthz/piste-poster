@@ -1,5 +1,6 @@
 // The tool's HTML: search, your days, title, paper, downloads, preview. A static shell that app.mjs fills and enables,
-// so a site can render it at build time. The ids are fixed: one tool per page.
+// so a site can render it at build time. The ids are fixed, so there can be one tool per page; app.mjs
+// looks them up inside its own element.
 import { ATTRIBUTION } from '../compose.mjs';
 import { PAPER_SIZES, DEFAULT_PAPER } from '../paper.mjs';
 
@@ -63,21 +64,21 @@ const downloads = () => `
     <label class="visually-hidden" for="paper">Paper size</label>
     <select id="paper">${paperOptions()}</select>
     <div id="orientation" class="choice">
-      <label><input type="radio" name="orientation" value="portrait" checked><span>Portrait</span></label>
-      <label><input type="radio" name="orientation" value="landscape"><span>Landscape</span></label>
+      <label><input type="radio" name="poster-orientation" value="portrait" checked><span>Portrait</span></label>
+      <label><input type="radio" name="poster-orientation" value="landscape"><span>Landscape</span></label>
     </div>
     <div class="choice" role="group" aria-label="Poster style">
-      <label><input type="radio" name="design" value="atlas" checked><span>Atlas</span></label>
-      <label><input type="radio" name="design" value="stats"><span>Stats</span></label>
+      <label><input type="radio" name="poster-design" value="atlas" checked><span>Atlas</span></label>
+      <label><input type="radio" name="poster-design" value="stats"><span>Stats</span></label>
     </div>
     <p id="cramped-note" class="small" hidden>Portrait gives these maps more room.</p>
   </fieldset>
   <fieldset>
     <legend class="field-label">Download</legend>
     <div class="choice formats">
-      <label id="format-pdf"><input type="radio" name="dl-format" value="pdf" checked><span>PDF</span><span class="size" data-size="pdf"></span></label>
-      <label><input type="radio" name="dl-format" value="jpg"><span>JPG</span><span class="size" data-size="jpg"></span></label>
-      <label><input type="radio" name="dl-format" value="svg"><span>SVG</span><span class="size" data-size="svg"></span></label>
+      <label id="format-pdf"><input type="radio" name="poster-format" value="pdf" checked><span>PDF</span><span class="size" data-size="pdf"></span></label>
+      <label><input type="radio" name="poster-format" value="jpg"><span>JPG</span><span class="size" data-size="jpg"></span></label>
+      <label><input type="radio" name="poster-format" value="svg"><span>SVG</span><span class="size" data-size="svg"></span></label>
     </div>
   </fieldset>
   <button id="download" type="button" disabled>Download</button>

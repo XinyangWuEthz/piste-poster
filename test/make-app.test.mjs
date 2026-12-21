@@ -6,7 +6,7 @@ import {
   MAX_PICKS, LIMIT_NOTE, addPick, defaultTitle, toRoman, planPoster, panelLines, posterSvg, previewSvg, samePreviewLayout, sizeFor,
   shortName, devEndpoints, resortStatus, STATUS_TEXT, pngSizeFor, statusText, PISTES_FAILED, MAP_FAILED,
   resultsNote, NO_RESULTS, downloadNotes, focusTarget, LOADING_NOTE, FAILED_NOTE, workerClient, WORKER_TIMEOUT_MS, rotateTo,
-  ridgeKey, summitOf, mountainsStatus, RIDGE_FAILED, ridgeWork, physicalSvg, layoutFor, ridgeScale, ridgeScales, SHARP_NOTE, downloadSpec, bandPrints, csvChoices, renamed,
+  ridgeKey, summitOf, mountainsStatus, RIDGE_FAILED, ridgeWork, physicalSvg, layoutFor, ridgeScale, ridgeScales, SHARP_NOTE, downloadSpec, bandPrints, csvChoices, renamed, terrainTiles, pistesKey, fontFiles, FONT_FILES,
 } from '../src/browser/app.mjs';
 import { splitHeight } from '../src/compose.mjs';
 import { pageFor } from '../src/paper.mjs';
@@ -15,7 +15,7 @@ import { ridgeTiles } from '../src/browser/ridgeJob.mjs';
 import { tilesFor } from '../src/terrain.mjs';
 import { renderMap } from '../src/render.mjs';
 import { parsePistes, pisteLineSets } from '../src/pistes.mjs';
-import { terrainSvg } from '../src/terrain.mjs';
+import { terrainSvg, elevationGrid } from '../src/terrain.mjs';
 import { prepareDay, compactDay } from '../src/tracks.mjs';
 import { skiPoints } from './ski-day.mjs';
 
@@ -1252,4 +1252,25 @@ test('a title that fits when shrunk is never cut, whatever its length', () => {
     const title = 'x'.repeat(n);
     assert.ok(previewSvg({ ...args, title }).includes(`>${title}<`), `${n} letters`);
   }
+});
+
+test('a map whose box ends beside a tile border still gets every tile it reads', () => {
+  const tile = new Uint8ClampedArray(256 * 256 * 4);
+  for (const name of ['Obertauern', 'Prato Nevoso', 'Harpefossen skisenter']) {
+    const [p] = planPoster([index.find(r => r.name === name)]).panels;
+    const have = new Set(terrainTiles(p).map(t => `${t.x}/${t.y}`));
+    const grid = elevationGrid(p.frame, (x, y) => (have.has(`${x}/${y}`) ? tile : null), p.zoom, { mPerUnit: p.mPerUnit, refLat: p.refLat });
+    assert.deepEqual([grid.w, grid.h], [p.w, p.h], name);
+  }
+});
+
+test('cached pistes belong to a resort and its box', () => {
+  assert.equal(pistesKey(ZERMATT), pistesKey({ ...ZERMATT, name: 'Other' }));
+  assert.notEqual(pistesKey(ZERMATT), pistesKey({ ...ZERMATT, box: [7.5, 45.8, 7.9, 46.1] }));
+  assert.notEqual(pistesKey(ZERMATT), pistesKey(VERBIER));
+});
+
+test('a font left out comes from the package', () => {
+  assert.deepEqual(fontFiles(), FONT_FILES);
+  assert.deepEqual(fontFiles({ plex: '/mine.woff2', plexExt: undefined }), { ...FONT_FILES, plex: '/mine.woff2' });
 });

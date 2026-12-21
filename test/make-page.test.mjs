@@ -71,13 +71,13 @@ test('paper: phone first, then twelve print sizes in three groups, A2 selected',
 });
 
 test('orientation: portrait or landscape, portrait checked', () => {
-  const radios = [...html.matchAll(/<input[^>]*name="orientation"[^>]*>/g)].map(m => m[0]);
+  const radios = [...html.matchAll(/<input[^>]*name="poster-orientation"[^>]*>/g)].map(m => m[0]);
   assert.deepEqual(radios.map(r => r.match(/value="([^"]+)"/)[1]), ['portrait', 'landscape']);
   assert.match(radios[0], /\schecked/);
 });
 
 test('formats: PDF, JPG, SVG, PDF checked; no PNG', () => {
-  const radios = [...html.matchAll(/<input[^>]*name="dl-format"[^>]*>/g)].map(m => m[0]);
+  const radios = [...html.matchAll(/<input[^>]*name="poster-format"[^>]*>/g)].map(m => m[0]);
   assert.deepEqual(radios.map(r => r.match(/value="([^"]+)"/)[1]), ['pdf', 'jpg', 'svg']);
   assert.match(radios[0], /\schecked/);
   assert.ok(text.includes('>PDF<'));
@@ -98,7 +98,7 @@ test('the portrait hint and the phone note say it plainly', () => {
 });
 
 test('each format has a place for its size, empty until a resort is picked', () => {
-  const labels = [...html.matchAll(/<label[^>]*>(?:(?!<\/label>)[\s\S])*name="dl-format"[\s\S]*?<\/label>/g)].map(m => m[0]);
+  const labels = [...html.matchAll(/<label[^>]*>(?:(?!<\/label>)[\s\S])*name="poster-format"[\s\S]*?<\/label>/g)].map(m => m[0]);
   assert.equal(labels.length, 3);
   for (const [i, f] of ['pdf', 'jpg', 'svg'].entries()) {
     assert.ok(labels[i].includes(`value="${f}"`), f);
@@ -158,17 +158,10 @@ test('the fonts and the resort list come with the package', async () => {
   for (const url of [...Object.values(FONT_FILES), RESORTS_URL]) assert.ok(fs.existsSync(new URL(url)), url);
 });
 
-test('mount fills an empty element and keeps one that already holds the markup', async () => {
-  // start needs a real page, so it stops at the first lookup here; by then the element is ready.
-  const { mount } = await import('../src/index.mjs');
-  const element = filled => ({ classes: [], innerHTML: filled ? 'prerendered' : '', classList: { add(c) { this.owner.classes.push(c); } },
-    querySelector: () => filled ? {} : null, ownerDocument: { getElementById() { throw new Error('no page'); } } });
-  for (const filled of [false, true]) {
-    const root = element(filled);
-    root.classList.owner = root;
-    assert.throws(() => mount(root, { heading: 'Mine' }), /no page/);
-    assert.deepEqual(root.classes, ['piste-poster']);
-    if (filled) assert.equal(root.innerHTML, 'prerendered');
-    else assert.match(root.innerHTML, /<h1>Mine<\/h1>/);
+test('--poster-top and --poster-chrome may be set on the element or anywhere above it', () => {
+  for (const [name, fallback] of [['--poster-top', '24px'], ['--poster-chrome', '76px']]) {
+    assert.doesNotMatch(css, new RegExp(`[;{]\\s*${name}\\s*:`), 'a value set here would hide an inherited one');
+    const uses = [...css.matchAll(new RegExp(`var\\(${name}([^)]*)\\)`, 'g'))].map(m => m[1]);
+    assert.ok(uses.length && uses.every(u => u === `, ${fallback}`), name);
   }
 });

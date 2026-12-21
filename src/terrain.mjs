@@ -7,13 +7,15 @@ import { M_PER_UNIT, CONTOUR_STEP } from './style.mjs';
 const TILE = 256;
 const mercX = (lon, n) => (lon + 180) / 360 * n;
 const mercY = (lat, n) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n; };
-const tileRange = (b, z) => {
+const tileRange = (b, z, margin = 0) => {
   const n = 2 ** z;
-  return { x0: Math.floor(mercX(b.w, n)), x1: Math.floor(mercX(b.e, n)), y0: Math.floor(mercY(b.n, n)), y1: Math.floor(mercY(b.s, n)) };
+  return { x0: Math.floor(mercX(b.w, n) - margin), x1: Math.floor(mercX(b.e, n) + margin),
+    y0: Math.floor(mercY(b.n, n) - margin), y1: Math.floor(mercY(b.s, n) + margin) };
 };
 
-export function tilesFor(bbox, z) {
-  const { x0, x1, y0, y1 } = tileRange(bbox, z);
+/** The tiles covering bbox at zoom z, and those within `margin` pixels of it. */
+export function tilesFor(bbox, z, margin = 0) {
+  const { x0, x1, y0, y1 } = tileRange(bbox, z, margin / TILE);
   const out = [];
   for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) out.push({ z, x, y });
   return out;
@@ -118,11 +120,13 @@ function ringToD(ring, minStep = 3) {
   return d;
 }
 
-export function contourPaths(grid, step = CONTOUR_STEP, minStep = 3) {
+// Levels run through 500 m, from the first above `lowest` and the sea. The Atlas starts at 500 m, which keeps the
+// lowlands on its overview empty; the poster has whole ski areas below that and starts at 0.
+export function contourPaths(grid, step = CONTOUR_STEP, minStep = 3, lowest = 500) {
   let min = Infinity, max = -Infinity;
   for (const v of grid.data) { if (v < min) min = v; if (v > max) max = v; }
   const levels = [];
-  for (let l = 500; l <= 4800; l += step) if (l > min && l <= max) levels.push(l);
+  for (let l = 500 - Math.floor((500 - lowest) / step) * step; l <= max; l += step) if (l > min && l > 0) levels.push(l);
   const cs = d3contours().size([grid.w, grid.h]).thresholds(levels)(Array.from(grid.data));
   return cs.flatMap(c => c.coordinates.flatMap(poly => poly.map(r => ringToD(r, minStep)))).join('');
 }

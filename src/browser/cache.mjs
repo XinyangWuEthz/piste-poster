@@ -1,4 +1,4 @@
-// Cache API wrapper. Keys are plain strings (`tile:12/2135/1456`, `overpass:<resort id>`), mapped
+// Cache API wrapper. Keys are plain strings (`tile:12/2135/1456`, `overpass:<resort id>:<box>`), mapped
 // to synthetic same-origin URLs. producer() returns a Promise<Response> (e.g. a fetch); cached()
 // returns a Response the caller may consume once. Only ok responses are stored, stamped with an
 // `x-cached-at` header (ms since 1970). With maxAgeMs, a hit older than that (or undated) is produced

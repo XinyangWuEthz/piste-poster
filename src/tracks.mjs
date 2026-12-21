@@ -2,12 +2,12 @@
 // line under the resort's name (days, km skied, metres of descent).
 import { PALETTE } from './style.mjs';
 import { LIFT_LAYER, runLayer } from './lines.mjs';
-import { haversineM, splitRunsLifts, leaveEnds } from './segments.mjs';
+import { haversineM, splitRunsLifts, leaveStops } from './segments.mjs';
 
 /** Adds what drawing and counting need: full (runs and lifts of the whole track, for the numbers), trimmed (the
- *  points without the 300 m around its start and end, so no lodging is drawn or matched) and drawn (its runs and lifts). */
+ *  points without the 300 m around its start, its end and its breaks, so no lodging is drawn or matched) and drawn (its runs and lifts). */
 export function prepareDay(day) {
-  const trimmed = leaveEnds(day.points);
+  const trimmed = leaveStops(day.points);
   return { ...day, full: splitRunsLifts(day.points), trimmed, drawn: splitRunsLifts(trimmed) };
 }
 

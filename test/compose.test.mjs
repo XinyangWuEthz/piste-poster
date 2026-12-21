@@ -270,3 +270,20 @@ test('the legend names your runs and lifts: beside the piste colours, or with on
   const last = entries('mixed').at(-1);
   assert.ok(last.x + last.label.length * 10.5 * 0.56 <= layout.legend.x + layout.legend.w, 'inside the legend box');
 });
+
+test('characters XML does not allow never reach the file', async () => {
+  const layout = layoutPoster({ panels, band: { count: 3 } });
+  const svg = composePoster({ layout, title: 'Winter\u000b2026 \u0000\ufffe\ud83c 🎿', stats, band, panels, fonts });
+  assert.doesNotMatch(svg, /[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/u);
+  assert.ok(svg.includes('>Winter 2026'), 'a line break from a slide becomes a space');
+  assert.ok(svg.includes('🎿'));
+  await sharp(Buffer.from(svg.replace(/<style>[\s\S]*?<\/style>/, ''))).metadata();
+});
+
+test('a height the visitor wrote keeps its own separators', () => {
+  const layout = layoutPoster({ panels, band: { count: 3 } });
+  const heightOf = own => composePoster({ layout, title, stats, band: [{ ...band[0], key: 'a' }, ...band.slice(1)], panels, fonts, texts: new Map([['summit:a', own]]) })
+    .match(/>Matterhorn<tspan[^>]*>([^<]*)</)?.[1];
+  for (const alt of ['4.478', '4,478', "4'478", '4.478 m']) assert.equal(heightOf(`Matterhorn ${alt}`), alt);
+  assert.equal(heightOf('Matterhorn 4478'), '4\u2009478', 'plain digits are grouped as the poster does');
+});

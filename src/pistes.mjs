@@ -13,6 +13,13 @@ export function pisteQuery({ w, e, s, n }) {
 const DIFFICULTY = { novice: 'easy', easy: 'easy', intermediate: 'intermediate', advanced: 'advanced',
   expert: 'advanced', extreme: 'advanced', freeride: 'freeride' };
 
+// ele is in metres, now and then in feet ("10,778 ft"). Anything else ("2 345", "3000;3010") is NaN, not a guess.
+function elevationM(ele) {
+  const [, metres] = /^\s*(\d+(?:\.\d+)?)\s*m?\s*$/.exec(ele) ?? [];
+  const [, feet] = /^\s*(\d+(?:\.\d+)?|\d{1,3}(?:,\d{3})+)\s*ft\s*$/.exec(ele) ?? [];
+  return metres ? Number(metres) : feet ? Number(feet.replace(/,/g, '')) * 0.3048 : NaN;
+}
+
 export function parsePistes(json) {
   const pistes = [], lifts = [], peaks = [];
   for (const el of json?.elements ?? []) {
@@ -26,7 +33,7 @@ export function parsePistes(json) {
       else if (t.aerialway && !/^(pylon|station|goods)$/.test(t.aerialway)) lifts.push({ points });
     } else if (el.type === 'node' && t.natural === 'peak') {
       // A name with no Latin part (ニセコアンヌプリ) falls back to name:en.
-      const name = latinName(t.name) ?? latinName(t['name:en']), alt = Math.round(parseFloat(t.ele));
+      const name = latinName(t.name) ?? latinName(t['name:en']), alt = Math.round(elevationM(t.ele));
       const prominence = Number.parseFloat(t.prominence);
       if (name && Number.isFinite(alt)) {
         peaks.push({ name, alt, lon: el.lon, lat: el.lat, prominence: Number.isFinite(prominence) ? prominence : null, wikidata: Boolean(t.wikidata) });

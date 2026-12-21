@@ -1,6 +1,6 @@
 {
   "name": "piste-poster",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ski resort posters drawn in the browser: pistes, lifts, contours and mountain ridges, with your own GPX and FIT days.",
   "keywords": [
     "ski",
@@ -55,6 +55,7 @@
     "fit-file-parser": "^7.1.0"
   },
   "devDependencies": {
+    "jsdom": "^26.1.0",
     "pngjs": "^7.0.0",
     "sharp": "^0.35.6",
     "vite": "^6.4.1"

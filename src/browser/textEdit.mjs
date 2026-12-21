@@ -53,7 +53,7 @@ export function textEditor({ preview, sheet, read, write, done }) {
   }
 
   function draw(svg) {
-    const active = doc.activeElement, id = focusNext ?? (preview.contains(active) && active.dataset.text ? idOf(active) : null);
+    const active = preview.getRootNode().activeElement, id = focusNext ?? (active && preview.contains(active) && active.dataset.text ? idOf(active) : null);
     focusNext = null;
     preview.innerHTML = svg;
     for (const el of preview.querySelectorAll('text[stroke]')) el.setAttribute('aria-hidden', 'true');

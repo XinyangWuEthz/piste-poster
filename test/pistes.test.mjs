@@ -52,3 +52,9 @@ test('difficulty is matched case-insensitively and only as an own key; peaks car
   const q = parsePistes({ elements: [peak({ prominence: '412', wikidata: 'Q1' }), peak({ prominence: 'high' }), peak({})] });
   assert.deepEqual(q.peaks.map(x => [x.prominence, x.wikidata]), [[412, true], [null, false], [null, false]]);
 });
+
+test('a peak height is metres or feet; anything else is not guessed at', () => {
+  const heights = ['3000', ' 3000.4 ', '3000m', '3000 m', '10778 ft', '8,012 ft', '2 345', '2,345', '3000;3010', 'about 3000', ''];
+  const alt = ele => parsePistes({ elements: [{ type: 'node', lon: 7, lat: 46, tags: { natural: 'peak', name: 'Piz Test', ele } }] }).peaks[0]?.alt;
+  assert.deepEqual(heights.map(alt), [3000, 3000, 3000, 3000, 3285, 2442, undefined, undefined, undefined, undefined, undefined]);
+});

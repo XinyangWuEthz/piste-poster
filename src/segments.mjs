@@ -1,5 +1,5 @@
 // Run/lift split by climb rate, path breaks on GPS gaps, run count.
-import { LIFT_CLIMB_MPS, LIFT_WINDOW, GAP_M, GAP_S, MIN_RUN_DROP_M, TRIM_M } from './style.mjs';
+import { LIFT_CLIMB_MPS, LIFT_WINDOW, GAP_M, GAP_S, MIN_RUN_DROP_M, TRIM_M, BREAK_S, BREAK_NEAR_S } from './style.mjs';
 
 export function haversineM(a, b) {
   const R = 6371000, rad = Math.PI / 180;
@@ -52,4 +52,20 @@ export function leaveEnds(points, metres = TRIM_M) {
   while (a < n && !away(points[a], points[0])) a++;
   while (b >= a && !away(points[b], points[n - 1])) b--;
   return points.slice(a, b + 1);
+}
+
+// Stopped and started again: at one place (lunch at the hotel), or so much later that it may have been anywhere. A
+// shorter gap is a queue, and one that ends elsewhere a lift: some apps record only the runs.
+const isBreak = (a, b) => b.t - a.t >= BREAK_S || (b.t - a.t >= BREAK_NEAR_S && haversineM(a, b) <= TRIM_M);
+
+/** leaveEnds for every part of a day between its breaks: where a recording stops and goes on later may be a door too. */
+export function leaveStops(points, metres = TRIM_M) {
+  const out = [];
+  let from = 0;
+  for (let k = 1; k <= points.length; k++) {
+    if (k < points.length && !isBreak(points[k - 1], points[k])) continue;
+    for (const p of leaveEnds(points.slice(from, k), metres)) out.push(p);
+    from = k;
+  }
+  return out;
 }
