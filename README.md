@@ -8,11 +8,21 @@ Pick up to nine ski resorts and download a poster of their piste maps: pistes an
 an engraved mountain for each map. Add GPX or FIT files and your own runs are drawn on it. Everything happens in the
 browser.
 
-**[Try it](https://xinyangwuethz.github.io/ski/make/)**
+**[Try it](https://xinyangwuethz.github.io/ski/make/)** · [Full demo (MP4, 54 seconds)](https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo.mp4)
+
+<a href="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo-still.webp">
+    <img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo.webp" alt="Piste Poster demo showing how to reorder ski days, edit the title and switch from a landscape poster to a phone wallpaper">
+  </picture>
+</a>
+
+<details>
+<summary>View an example poster</summary>
 
 <img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/example.jpg" alt="A poster of three ski resorts, each with its mountain above and its piste map below" width="480">
 
-
+</details>
 
 ## Run it yourself
 
