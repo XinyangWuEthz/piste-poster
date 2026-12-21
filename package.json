@@ -1,0 +1,62 @@
+{
+  "name": "piste-poster",
+  "version": "0.1.0",
+  "description": "Ski resort posters drawn in the browser: pistes, lifts, contours and mountain ridges, with your own GPX and FIT days.",
+  "keywords": [
+    "ski",
+    "piste",
+    "map",
+    "poster",
+    "gpx",
+    "fit",
+    "openstreetmap",
+    "contours",
+    "svg"
+  ],
+  "license": "MIT",
+  "author": "Xinyang Wu",
+  "homepage": "https://xinyangwuethz.github.io/ski/make/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XinyangWuEthz/piste-poster.git"
+  },
+  "bugs": "https://github.com/XinyangWuEthz/piste-poster/issues",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./style.css": "./src/style.css",
+    "./fonts.css": "./src/fonts.css",
+    "./fonts/*": "./fonts/*",
+    "./resorts.json": "./data/resorts.json",
+    "./lib/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css",
+    "./src/browser/worker.mjs"
+  ],
+  "files": [
+    "src",
+    "fonts",
+    "data"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs",
+    "resorts": "node scripts/build-resort-index.mjs"
+  },
+  "dependencies": {
+    "d3-contour": "^4.0.3",
+    "fit-file-parser": "^7.1.0"
+  },
+  "devDependencies": {
+    "pngjs": "^7.0.0",
+    "sharp": "^0.35.6",
+    "vite": "^6.4.1"
+  }
+}

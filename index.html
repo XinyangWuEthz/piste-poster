@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pick up to nine ski resorts and download an atlas poster of their piste maps, drawn in your browser.">
+    <title>Ski poster</title>
+    <link rel="stylesheet" href="./src/fonts.css">
+    <link rel="stylesheet" href="./src/style.css">
+    <style>
+      body {
+        margin: 0;
+        background: #fbfaf7;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="poster"></main>
+    <script type="module">
+      import { mount } from './src/index.mjs';
+      mount(document.getElementById('poster'));
+    </script>
+  </body>
+</html>

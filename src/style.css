@@ -1,0 +1,794 @@
+/* The poster tool's page. Every rule sits under .piste-poster, so none reaches the rest of a site.
+   It draws no background: the paper colour is #fbfaf7. A site with a fixed header or a footer can set --poster-top (where
+   the preview sticks) and --poster-chrome (the height to keep free around it). */
+.piste-poster,
+.piste-poster * {
+  box-sizing: border-box;
+}
+.piste-poster {
+  --poster-top: 24px;
+  --poster-chrome: 76px;
+  color: #1b1d21;
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.piste-poster :is(button, input, select) {
+  margin: 0;
+}
+
+/* ---- the page ---- */
+.piste-poster {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 72px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: max-content 1fr max-content;
+  column-gap: 24px;
+}
+.piste-poster .masthead {
+  grid-column: 1 / 6;
+  padding: 26px 0 40px;
+}
+.piste-poster h1 {
+  margin: 0;
+  font-size: 48px;
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.piste-poster .lede {
+  max-width: 36em;
+  margin: 18px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #454641;
+}
+.piste-poster .lede a {
+  color: #1237b0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.piste-poster .controls {
+  grid-column: 1 / 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: start;
+}
+.piste-poster .privacy {
+  margin: 32px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #6e6f6b;
+}
+.piste-poster .stage {
+  grid-column: 6 / -1;
+  grid-row: 1 / 4;
+  position: sticky;
+  top: var(--poster-top);
+  align-self: start;
+  margin: 0 0 16px;
+  min-width: 0;
+}
+.piste-poster .sheet {
+  position: relative;
+  margin-inline: auto;
+  aspect-ratio: var(--sheet-ratio, 1000 / 1414.2);
+  background: #fbfaf7;
+  box-shadow: 0 1px 2px rgba(27, 29, 33, 0.08), 0 18px 40px -28px rgba(27, 29, 33, 0.45);
+  outline: 1px solid #e6e4de;
+}
+.piste-poster .empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  font-size: 15px;
+  color: #9a9a95;
+}
+.piste-poster .empty[hidden] {
+  display: none;
+}
+/* Constrain the sheet only. Nested SVGs retain the map sizes in the export. */
+.piste-poster .preview > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.piste-poster .preview [data-text] {
+  cursor: text;
+}
+.piste-poster .preview [data-text]:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.piste-poster .preview [data-text]:focus {
+  outline: none;
+}
+.piste-poster .preview [data-text]:focus-visible {
+  outline: 2px solid #1237b0;
+  outline-offset: 2px;
+}
+/* laid over a text of the preview (textEdit.mjs sets its font and place) */
+.piste-poster .sheet .text-edit {
+  position: absolute;
+  z-index: 10;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fbfaf7;
+  box-shadow: 0 1px 0 #1237b0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.piste-poster .sheet .text-edit:focus {
+  outline: none;
+}
+.piste-poster .hint {
+  margin: 10px 0 0;
+  line-height: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: #6e6f6b;
+}
+.piste-poster .status {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.piste-poster .status li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #ebe9e3;
+}
+.piste-poster .status li:focus {
+  outline: none;
+}
+.piste-poster .status li:focus-visible {
+  outline: 2px solid #1237b0;
+  outline-offset: 2px;
+}
+.piste-poster .status .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.piste-poster .status .who {
+  flex: 1 1 14em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.piste-poster .status .state {
+  color: #6e6f6b;
+}
+.piste-poster .status .state.error {
+  color: #b43521;
+}
+.piste-poster .status .retry {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #1237b0;
+  background: none;
+  color: #1237b0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.piste-poster .status .retry:hover,
+.piste-poster .status .retry:focus-visible {
+  background: #1237b0;
+  color: #fbfaf7;
+}
+.piste-poster .credit {
+  grid-column: 1 / 5;
+  margin: 16px 0 64px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #6e6f6b;
+}
+@media (min-width: 768px) {
+  .piste-poster .sheet {
+    /* The whole sheet stays in view, with the page's own header and footer and the 28px editing hint around it. */
+    width: min(100%, (100vh - var(--poster-chrome)) * var(--sheet-ratio, 1000 / 1414.2));
+    width: min(100%, (100dvh - var(--poster-chrome)) * var(--sheet-ratio, 1000 / 1414.2));
+  }
+}
+@media (max-width: 1023px) {
+  .piste-poster {
+    padding: 0 40px;
+  }
+  .piste-poster .controls,
+  .piste-poster .credit {
+    grid-column: 1 / 6;
+  }
+}
+@media (max-width: 767px) {
+  .piste-poster {
+    display: block;
+    padding: 0 20px;
+  }
+  .piste-poster .masthead {
+    padding: 36px 0 32px;
+  }
+  .piste-poster h1 {
+    font-size: 40px;
+  }
+  .piste-poster .stage {
+    position: static;
+    margin: 40px 0 0;
+  }
+  .piste-poster .credit {
+    margin: 48px 0 64px;
+  }
+}
+
+/* ---- picker ---- */
+.piste-poster .picker {
+  display: flex;
+  flex-direction: column;
+}
+.piste-poster .picker .field-label {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6e6f6b;
+}
+.piste-poster .picker > .field-label + *,
+.piste-poster .picker .byline > .field-label + * {
+  margin-top: 6px;
+}
+.piste-poster .picker .field {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #d0d0ca;
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 0;
+  font: inherit;
+  font-size: 18px;
+  color: #1b1d21;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.piste-poster .picker .field:focus {
+  outline: none;
+  border-bottom-color: #1237b0;
+}
+.piste-poster .picker .field:focus-visible {
+  box-shadow: 0 1px 0 #1237b0;
+}
+.piste-poster .picker .field:disabled {
+  color: #6e6f6b;
+}
+.piste-poster .picker .field::placeholder {
+  color: #9a9a95;
+}
+.piste-poster .picker .byline {
+  margin-top: 24px;
+}
+.piste-poster .picker .search {
+  position: relative;
+}
+.piste-poster .picker #resort-results {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: 100%;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fbfaf7;
+  border: 1px solid #d0d0ca;
+  border-top: 0;
+  box-shadow: 0 10px 24px -16px rgba(27, 29, 33, 0.35);
+}
+.piste-poster .picker #resort-results li {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.piste-poster .picker #resort-results li.heading {
+  cursor: default;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6e6f6b;
+}
+.piste-poster .picker #resort-results li[aria-selected="true"] {
+  background: #f0eee8;
+}
+.piste-poster .picker #resort-results li[aria-disabled="true"] {
+  cursor: default;
+  color: #6e6f6b;
+}
+.piste-poster .picker #resort-results .name {
+  font-size: 15px;
+}
+.piste-poster .picker #resort-results li[aria-selected="true"] .name {
+  color: #1237b0;
+}
+.piste-poster .picker #resort-results .where {
+  font-size: 12px;
+  color: #6e6f6b;
+}
+/* "No resorts found", where the list would open; empty (and not drawn) otherwise */
+.piste-poster .picker .none {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #6e6f6b;
+  background: #fbfaf7;
+  border: 1px solid #d0d0ca;
+  border-top: 0;
+}
+/* visually hidden, not display:none: the live region must stay in the accessibility tree while empty */
+.piste-poster .picker .none:empty {
+  padding: 0;
+  border: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  right: auto;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.piste-poster .picker .note {
+  min-height: 1.5em;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #b43521;
+}
+.piste-poster .picker .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.piste-poster .picker .chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px 2px 3px 10px;
+  border: 1px solid #d0d0ca;
+  font-size: 14px;
+}
+.piste-poster .picker .chips li span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.piste-poster .picker .chips button {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: #6e6f6b;
+  cursor: pointer;
+}
+.piste-poster .picker .chips button:hover,
+.piste-poster .picker .chips button:focus-visible {
+  color: #b43521;
+}
+
+/* ---- days ---- */
+.piste-poster .days {
+  margin-bottom: 32px;
+}
+.piste-poster .days .field-label {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6e6f6b;
+}
+.piste-poster .days .drop {
+  position: relative;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px dashed #d0d0ca;
+}
+.piste-poster .days .drop.over {
+  border-color: #1237b0;
+  background: #f0eee8;
+}
+.piste-poster .days .drop p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* kept in the tab order; the label beside it is the button people see */
+.piste-poster .days .drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.piste-poster .days .drop label {
+  color: #1237b0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.piste-poster .days .drop input:focus-visible + label {
+  outline: 2px solid #1237b0;
+  outline-offset: 2px;
+}
+.piste-poster .days .small,
+.piste-poster .days .drop p.small {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6e6f6b;
+}
+.piste-poster .days #days-note:not(:empty) {
+  margin-top: 8px;
+}
+.piste-poster .days #days-order-field {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.piste-poster .days #days-order {
+  margin-left: 6px;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: #1237b0;
+  cursor: pointer;
+}
+.piste-poster .days #days-order-field .small {
+  margin: 0;
+}
+.piste-poster .days #days-list {
+  position: relative;
+  max-height: 264px;
+  overflow-y: auto;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.piste-poster .days #days-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  border-bottom: 1px solid #ebe9e3;
+}
+.piste-poster .days #days-list li.out {
+  color: #6e6f6b;
+}
+.piste-poster .days #days-list .day-grip {
+  display: none;
+}
+.piste-poster .days #days-list [data-day-id] .day-grip {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  min-height: 32px;
+  align-self: stretch;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  color: #95958f;
+}
+.piste-poster .days #days-list .day-grip::before {
+  content: "";
+  width: 12px;
+  height: 18px;
+  background: radial-gradient(circle, currentColor 1.3px, transparent 1.5px) 0 0 / 6px 6px;
+}
+.piste-poster .days #days-list .day-grip:hover,
+.piste-poster .days #days-list .dragging .day-grip {
+  color: #1237b0;
+}
+.piste-poster .days #days-list.sorting {
+  cursor: grabbing;
+  overflow-anchor: none;
+  user-select: none;
+}
+.piste-poster .days #days-list.sorting li {
+  pointer-events: none;
+}
+.piste-poster .days #days-list li.dragging {
+  position: relative;
+  z-index: 1;
+  background: #fbfaf7;
+  box-shadow: 0 3px 12px rgba(27, 29, 33, 0.12);
+  border-color: #1237b0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .piste-poster .days #days-list li[data-day-id] {
+    cursor: grab;
+  }
+  .piste-poster .days #days-list li[data-day-id] .what {
+    user-select: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .piste-poster .days #days-list.sorting li:not(.dragging) {
+    transition: transform 140ms ease-out;
+  }
+}
+.piste-poster .days #days-list .what {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.piste-poster .days #days-list .actions {
+  display: flex;
+  flex: none;
+}
+.piste-poster .days #days-list .place {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+/* A CSV's numbers and buttons, then its date and resort. */
+.piste-poster .days #days-list li.csv {
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding-bottom: 4px;
+}
+.piste-poster .days #days-list .csv .what {
+  flex-basis: 0;
+}
+.piste-poster .days #days-list .csv .place {
+  flex-basis: 100%;
+}
+.piste-poster .days #days-list .needs {
+  color: #6e6f6b;
+}
+.piste-poster .days #days-list input {
+  flex: none;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.piste-poster .days #days-list input:focus-visible {
+  outline: 2px solid #1237b0;
+}
+.piste-poster .days #days-list .date {
+  flex: none;
+  white-space: nowrap;
+}
+.piste-poster .days #days-list select {
+  flex: 1 1 8em;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-overflow: ellipsis;
+}
+.piste-poster .days #days-order:focus-visible,
+.piste-poster .days #days-list select:focus-visible {
+  outline: 2px solid #1237b0;
+}
+.piste-poster .days #days-list button {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: #6e6f6b;
+  cursor: pointer;
+}
+.piste-poster .days #days-list button:disabled {
+  color: #c9c8c3;
+  cursor: default;
+}
+.piste-poster .days #days-list button:enabled:hover,
+.piste-poster .days #days-list button:focus-visible {
+  color: #1237b0;
+}
+.piste-poster .days #days-list button.remove:hover,
+.piste-poster .days #days-list button.remove:focus-visible {
+  color: #b43521;
+}
+.piste-poster .days #days-clear {
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: #1237b0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.piste-poster .days #days-clear[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  .piste-poster .days #days-list [data-day-id] .day-grip {
+    flex-basis: 32px;
+    min-height: 40px;
+  }
+  /* iOS zooms in on a select with smaller type */
+  .piste-poster .days #days-list,
+  .piste-poster .days #days-order {
+    font-size: 16px;
+  }
+  .piste-poster .days #days-list button {
+    min-width: 36px;
+    min-height: 40px;
+  }
+}
+
+/* ---- downloads ---- */
+.piste-poster .downloads fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.piste-poster .downloads .field-label {
+  padding: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6e6f6b;
+}
+.piste-poster .downloads .choice {
+  display: flex;
+  gap: 22px;
+  margin-top: 10px;
+}
+.piste-poster .downloads .choice[hidden],
+.piste-poster .downloads .choice label[hidden] {
+  display: none;
+}
+.piste-poster .downloads .choice label {
+  position: relative;
+  cursor: pointer;
+  font-size: 15px;
+}
+.piste-poster .downloads .choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.piste-poster .downloads .choice span {
+  display: inline-block;
+  padding: 4px 0;
+  color: #6e6f6b;
+  border-bottom: 1px solid transparent;
+}
+.piste-poster .downloads .choice .size {
+  display: block;
+  padding: 0;
+  border: 0;
+  font-size: 12px;
+}
+.piste-poster .downloads .choice input:checked + span {
+  color: #1b1d21;
+  border-bottom-color: #1b1d21;
+}
+.piste-poster .downloads .choice input:focus-visible + span {
+  outline: 2px solid #1237b0;
+  outline-offset: 2px;
+}
+/* each size sits under its format; the row keeps its height while the sizes are empty */
+.piste-poster .downloads .formats {
+  min-height: 50px;
+}
+.piste-poster .downloads .paper {
+  margin-bottom: 22px;
+}
+.piste-poster .downloads .paper .choice {
+  margin-top: 12px;
+}
+.piste-poster .downloads .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.piste-poster .downloads select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid #d0d0ca;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: #1b1d21;
+}
+.piste-poster .downloads select:focus-visible {
+  outline: none;
+  border-bottom-color: #1237b0;
+}
+.piste-poster .downloads #download {
+  margin-top: 22px;
+  min-height: 44px;
+  padding: 0 26px;
+  border: 1px solid #1b1d21;
+  background: #1b1d21;
+  color: #fbfaf7;
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+.piste-poster .downloads #download:hover:not(:disabled) {
+  background: #1237b0;
+  border-color: #1237b0;
+}
+.piste-poster .downloads #download:focus-visible {
+  outline: 2px solid #1237b0;
+  outline-offset: 3px;
+}
+.piste-poster .downloads #download:disabled {
+  cursor: not-allowed;
+  background: transparent;
+  color: #9a9a95;
+  border-color: #d0d0ca;
+}
+.piste-poster .downloads .note {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #454641;
+}
+.piste-poster .downloads .small {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6e6f6b;
+}
