@@ -19,17 +19,22 @@
 
 /* ---- the page ---- */
 .piste-poster {
+  --field-gap: clamp(10px, 6vh - 42px, 20px);
   max-width: 1440px;
   margin: 0 auto;
-  padding: 0 72px;
+  padding: 24px 72px 0;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: min(48%, 526px) minmax(0, 1fr);
   grid-template-rows: max-content 1fr max-content;
   column-gap: 24px;
 }
+.piste-poster .masthead,
+.piste-poster .controls,
+.piste-poster .credit {
+  grid-column: 1;
+}
 .piste-poster .masthead {
-  grid-column: 1 / 6;
-  padding: 26px 0 40px;
+  padding-bottom: var(--field-gap);
 }
 .piste-poster h1 {
   margin: 0;
@@ -40,7 +45,7 @@
 }
 .piste-poster .lede {
   max-width: 36em;
-  margin: 18px 0 0;
+  margin: 12px 0 0;
   font-size: 16px;
   line-height: 1.55;
   color: #454641;
@@ -52,20 +57,22 @@
   text-underline-offset: 3px;
 }
 .piste-poster .controls {
-  grid-column: 1 / 5;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   align-self: start;
 }
-.piste-poster .privacy {
-  margin: 32px 0 0;
+.piste-poster .privacy,
+.piste-poster .credit {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.45;
   color: #6e6f6b;
 }
+.piste-poster .privacy {
+  margin: var(--field-gap) 0 0;
+}
+.piste-poster .credit {
+  margin: 8px 0 var(--field-gap);
+}
 .piste-poster .stage {
-  grid-column: 6 / -1;
+  grid-column: 2;
   grid-row: 1 / 4;
   position: sticky;
   top: var(--poster-top, 24px);
@@ -196,13 +203,6 @@
   background: #1237b0;
   color: #fbfaf7;
 }
-.piste-poster .credit {
-  grid-column: 1 / 5;
-  margin: 16px 0 64px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: #6e6f6b;
-}
 @media (min-width: 768px) {
   .piste-poster .sheet {
     /* The whole sheet stays in view, with the page's own header and footer and the 28px editing hint around it. */
@@ -210,17 +210,27 @@
     width: min(100%, (100dvh - var(--poster-chrome, 76px)) * var(--sheet-ratio, 1000 / 1414.2));
   }
 }
-@media (max-width: 1023px) {
+@media (min-width: 768px) and (max-height: 840px) {
   .piste-poster {
-    padding: 0 40px;
+    padding-top: 16px;
   }
-  .piste-poster .controls,
-  .piste-poster .credit {
-    grid-column: 1 / 6;
+  .piste-poster h1 {
+    font-size: 40px;
+  }
+  .piste-poster .lede {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}
+@media (max-width: 1199px) {
+  .piste-poster {
+    padding-inline: 40px;
   }
 }
 @media (max-width: 767px) {
   .piste-poster {
+    --field-gap: 24px;
     display: block;
     padding: 0 20px;
   }
@@ -240,19 +250,16 @@
 }
 
 /* ---- picker ---- */
-.piste-poster .picker {
-  display: flex;
-  flex-direction: column;
-}
 .piste-poster .picker .field-label {
+  display: block;
   font-size: 11.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #6e6f6b;
 }
 .piste-poster .picker > .field-label + *,
-.piste-poster .picker .byline > .field-label + * {
-  margin-top: 6px;
+.piste-poster .picker .names .field-label + * {
+  margin-top: 2px;
 }
 .piste-poster .picker .field {
   width: 100%;
@@ -260,7 +267,7 @@
   border-bottom: 1px solid #d0d0ca;
   border-radius: 0;
   background: transparent;
-  padding: 8px 0;
+  padding: 6px 0;
   font: inherit;
   font-size: 18px;
   color: #1b1d21;
@@ -280,8 +287,14 @@
 .piste-poster .picker .field::placeholder {
   color: #9a9a95;
 }
-.piste-poster .picker .byline {
-  margin-top: 24px;
+.piste-poster .picker .names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--field-gap) 24px;
+}
+.piste-poster .picker .names > div {
+  flex: 1 1 180px;
+  min-width: 0;
 }
 .piste-poster .picker .search {
   position: relative;
@@ -359,8 +372,7 @@
   white-space: nowrap;
 }
 .piste-poster .picker .note {
-  min-height: 1.5em;
-  margin: 6px 0 0;
+  margin: 0;
   font-size: 13px;
   color: #b43521;
 }
@@ -368,9 +380,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 4px 0 32px;
+  margin: 0;
   padding: 0;
   list-style: none;
+}
+.piste-poster .picker .note:not(:empty),
+.piste-poster .picker .chips:not(:empty) {
+  margin-top: 8px;
 }
 .piste-poster .picker .chips li {
   display: inline-flex;
@@ -406,7 +422,7 @@
 
 /* ---- days ---- */
 .piste-poster .days {
-  margin-bottom: 32px;
+  margin: var(--field-gap) 0;
 }
 .piste-poster .days .field-label {
   margin: 0;
@@ -417,8 +433,8 @@
 }
 .piste-poster .days .drop {
   position: relative;
-  margin-top: 10px;
-  padding: 14px 16px;
+  margin-top: 6px;
+  padding: 8px 14px;
   border: 1px dashed #d0d0ca;
 }
 .piste-poster .days .drop.over {
@@ -450,13 +466,14 @@
 }
 .piste-poster .days .small,
 .piste-poster .days .drop p.small {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   font-size: 12px;
   line-height: 1.5;
   color: #6e6f6b;
 }
-.piste-poster .days #days-note:not(:empty) {
-  margin-top: 8px;
+.piste-poster .days #days-note:empty,
+.piste-poster .days #days-list:empty {
+  margin-top: 0;
 }
 .piste-poster .days #days-order-field {
   margin-top: 14px;
@@ -671,6 +688,7 @@
   min-width: 0;
 }
 .piste-poster .downloads .field-label {
+  display: block;
   padding: 0;
   font-size: 11.5px;
   letter-spacing: 0.06em;
@@ -679,10 +697,9 @@
 }
 .piste-poster .downloads .choice {
   display: flex;
-  gap: 22px;
-  margin-top: 10px;
+  gap: 17px;
+  margin-top: 4px;
 }
-.piste-poster .downloads .choice[hidden],
 .piste-poster .downloads .choice label[hidden] {
   display: none;
 }
@@ -717,29 +734,37 @@
   outline: 2px solid #1237b0;
   outline-offset: 2px;
 }
-/* each size sits under its format; the row keeps its height while the sizes are empty */
+.piste-poster .downloads .paper,
+.piste-poster .downloads .export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: var(--field-gap);
+}
+.piste-poster .downloads .size-field {
+  flex: 1 1 170px;
+}
+@media (max-width: 999px) {
+  .piste-poster .downloads .size-field {
+    flex-basis: 100%;
+  }
+}
+.piste-poster .downloads .export {
+  justify-content: space-between;
+  align-items: center;
+}
 .piste-poster .downloads .formats {
-  min-height: 50px;
+  gap: 22px;
 }
-.piste-poster .downloads .paper {
-  margin-bottom: 22px;
-}
-.piste-poster .downloads .paper .choice {
-  margin-top: 12px;
-}
-.piste-poster .downloads .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/* Leave room for the size estimates so the format controls stay put. */
+.piste-poster .downloads .formats label {
+  min-width: 4.8em;
 }
 .piste-poster .downloads select {
   display: block;
   width: 100%;
-  margin-top: 6px;
-  padding: 6px 0;
+  margin-top: 4px;
+  padding: 5px 0;
   border: 0;
   border-bottom: 1px solid #d0d0ca;
   border-radius: 0;
@@ -753,7 +778,6 @@
   border-bottom-color: #1237b0;
 }
 .piste-poster .downloads #download {
-  margin-top: 22px;
   min-height: 44px;
   padding: 0 26px;
   border: 1px solid #1b1d21;
@@ -779,10 +803,12 @@
   border-color: #d0d0ca;
 }
 .piste-poster .downloads .note {
-  min-height: 1.5em;
-  margin: 8px 0 0;
+  margin: 0;
   font-size: 13px;
   color: #454641;
+}
+.piste-poster .downloads .note:not(:empty) {
+  margin-top: 8px;
 }
 .piste-poster .downloads .small {
   margin: 4px 0 0;

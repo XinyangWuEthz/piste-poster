@@ -76,6 +76,14 @@ test('orientation: portrait or landscape, portrait checked', () => {
   assert.match(radios[0], /\schecked/);
 });
 
+test('every choice has a label people can see', () => {
+  const legends = [...html.matchAll(/<fieldset[^>]*>\s*<legend class="field-label">([^<]+)<\/legend>/g)].map(m => m[1]);
+  assert.deepEqual(legends, ['Orientation', 'Poster style', 'Format']);
+  assert.match(html, /<fieldset id="orientation">/, 'hidden as a whole for a phone screen');
+  assert.match(html, /<label class="field-label" for="paper">Paper size<\/label>/);
+  assert.doesNotMatch(html, /visually-hidden/);
+});
+
 test('formats: PDF, JPG, SVG, PDF checked; no PNG', () => {
   const radios = [...html.matchAll(/<input[^>]*name="poster-format"[^>]*>/g)].map(m => m[0]);
   assert.deepEqual(radios.map(r => r.match(/value="([^"]+)"/)[1]), ['pdf', 'jpg', 'svg']);

@@ -27,11 +27,15 @@ const picker = () => `
   <p id="pick-note" class="note" aria-live="polite"></p>
   <ul id="picks" class="chips" aria-label="Picked resorts"></ul>
   ${days()}
-  <label class="field-label" for="poster-title">Title</label>
-  <input id="poster-title" class="field" type="text" maxlength="120" autocomplete="off" placeholder="Pick a resort first" disabled>
-  <div id="byline-field" class="byline" hidden>
-    <label class="field-label" for="poster-byline">Byline</label>
-    <input id="poster-byline" class="field" type="text" maxlength="48" autocomplete="off" placeholder="Your name (optional)">
+  <div class="names">
+    <div>
+      <label class="field-label" for="poster-title">Title</label>
+      <input id="poster-title" class="field" type="text" maxlength="120" autocomplete="off" placeholder="Pick a resort first" disabled>
+    </div>
+    <div id="byline-field" hidden>
+      <label class="field-label" for="poster-byline">Byline</label>
+      <input id="poster-byline" class="field" type="text" maxlength="48" autocomplete="off" placeholder="Your name (optional)">
+    </div>
   </div>
 </section>`;
 
@@ -60,29 +64,38 @@ const days = () => `
 // font note shows for SVG only: editors ignore the embedded fonts.
 const downloads = () => `
 <section class="downloads" aria-label="Download">
-  <fieldset class="paper">
-    <legend class="field-label">Paper</legend>
-    <label class="visually-hidden" for="paper">Paper size</label>
-    <select id="paper">${paperOptions()}</select>
-    <div id="orientation" class="choice">
-      <label><input type="radio" name="poster-orientation" value="portrait" checked><span>Portrait</span></label>
-      <label><input type="radio" name="poster-orientation" value="landscape"><span>Landscape</span></label>
+  <div class="paper">
+    <div class="size-field">
+      <label class="field-label" for="paper">Paper size</label>
+      <select id="paper">${paperOptions()}</select>
     </div>
-    <div class="choice" role="group" aria-label="Poster style">
-      <label><input type="radio" name="poster-design" value="atlas" checked><span>Atlas</span></label>
-      <label><input type="radio" name="poster-design" value="stats"><span>Stats</span></label>
-    </div>
-    <p id="cramped-note" class="small" hidden>Portrait gives these maps more room.</p>
-  </fieldset>
-  <fieldset>
-    <legend class="field-label">Download</legend>
-    <div class="choice formats">
-      <label id="format-pdf"><input type="radio" name="poster-format" value="pdf" checked><span>PDF</span><span class="size" data-size="pdf"></span></label>
-      <label><input type="radio" name="poster-format" value="jpg"><span>JPG</span><span class="size" data-size="jpg"></span></label>
-      <label><input type="radio" name="poster-format" value="svg"><span>SVG</span><span class="size" data-size="svg"></span></label>
-    </div>
-  </fieldset>
-  <button id="download" type="button" disabled>Download</button>
+    <fieldset id="orientation">
+      <legend class="field-label">Orientation</legend>
+      <div class="choice">
+        <label><input type="radio" name="poster-orientation" value="portrait" checked><span>Portrait</span></label>
+        <label><input type="radio" name="poster-orientation" value="landscape"><span>Landscape</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend class="field-label">Poster style</legend>
+      <div class="choice">
+        <label><input type="radio" name="poster-design" value="atlas" checked><span>Atlas</span></label>
+        <label><input type="radio" name="poster-design" value="stats"><span>Stats</span></label>
+      </div>
+    </fieldset>
+  </div>
+  <p id="cramped-note" class="small" hidden>Portrait gives these maps more room.</p>
+  <div class="export">
+    <fieldset>
+      <legend class="field-label">Format</legend>
+      <div class="choice formats">
+        <label id="format-pdf"><input type="radio" name="poster-format" value="pdf" checked><span>PDF</span><span class="size" data-size="pdf"></span></label>
+        <label><input type="radio" name="poster-format" value="jpg"><span>JPG</span><span class="size" data-size="jpg"></span></label>
+        <label><input type="radio" name="poster-format" value="svg"><span>SVG</span><span class="size" data-size="svg"></span></label>
+      </div>
+    </fieldset>
+    <button id="download" type="button" disabled>Download</button>
+  </div>
   <p id="sharpness" class="small" aria-live="polite"></p>
   <p id="download-note" class="note" aria-live="polite"></p>
   <p id="font-note" class="small" hidden>In Illustrator or Inkscape, install IBM Plex Sans and Fondamento (both free), or use the PDF.</p>
