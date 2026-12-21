@@ -12,6 +12,11 @@ browser.
 
 <img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/example.jpg" alt="A poster of three ski resorts, each with its mountain above and its piste map below" width="480">
 
+
+
+https://github.com/user-attachments/assets/b21c5410-fcab-451e-a89b-15234e389ec6
+
+
 ## Run it yourself
 
 ```bash
