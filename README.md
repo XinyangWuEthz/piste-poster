@@ -1,14 +1,52 @@
-# piste-poster
+<h1 align="center">Piste Poster</h1>
 
-[![CI](https://github.com/XinyangWuEthz/piste-poster/actions/workflows/ci.yml/badge.svg)](https://github.com/XinyangWuEthz/piste-poster/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/piste-poster.svg)](https://www.npmjs.com/package/piste-poster)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+<p align="center">
+  <strong>Turn your ski season into a print worth framing.</strong><br>
+  Choose from 3,800+ ski resorts or bring your own GPS tracks. Free in your browser.
+</p>
 
-Pick up to nine ski resorts and download a poster of their piste maps: pistes and lifts over contours and relief, with
-an engraved mountain for each map. Add GPX or FIT files and your own runs are drawn on it. Everything happens in the
-browser.
+<p align="center">
+  <a href="https://xinyangwuethz.github.io/ski/make/"><strong>Make your poster →</strong></a>
+  &nbsp; · &nbsp; <a href="https://xinyangwuethz.github.io/ski/">Explore the Ski Atlas</a>
+  &nbsp; · &nbsp; <a href="#make-your-first-poster">How it works</a>
+</p>
 
-**[Try it](https://xinyangwuethz.github.io/ski/make/)** · [Download the demo (MP4, 54 seconds)](https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo.mp4)
+[![Three engraved peaks above piste maps of Saas-Fee, Stubai Glacier and Zinal / Grimentz, with ski tracks in Klein blue](https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/landscape.jpg)](https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/landscape.jpg)
+
+<p align="center"><em>Three days in the Alps · Switzerland and Austria · 124.7 km skied</em></p>
+
+**The more you ski a run, the deeper the blue.** Add your GPS tracks and the pistes fade to grey.
+Each descent leaves a translucent stroke of Klein blue, so you can spot your favourite run from across the room.
+
+Above the maps, Piste Poster draws each peak as an engraving based on local elevation data.
+Pale contours, pinpoints of vermilion and a hint of paper grain give the print the feel of an old Alpine atlas.
+
+## Make your first poster
+
+1. **Pick a mountain.** [Open the editor](https://xinyangwuethz.github.io/ski/make/) and search for a resort. Try *Saas Fee* to see the Weissmies appear above the slopes. Combine up to nine resorts. No account or GPS file needed.
+2. **Add your runs if you like.** Drop GPX or FIT files from your watch or Strava into **Your days**. Your files stay in your browser. Check the resort matches and drag the days to reorder them.
+3. **Make it yours.** Choose **Atlas** for a byline or **Stats** for larger figures. Click text on the preview to edit it. For a friend who always wants another lap, try *One Last Run, Five Times*.
+4. **Choose a size and format.** Wait for the maps and peaks to finish drawing, then click **Download**.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/example.jpg" width="52%" alt="Portrait print of Zermatt, Verbier and Grindelwald with pistes coloured by difficulty, made without GPS tracks">
+  &nbsp;
+  <img src="https://github.com/user-attachments/assets/e2c80a7c-6d27-4789-94dc-df6c7e1714a8" width="41%" alt="Phone wallpaper with engraved peaks and blue tracks from three ski days">
+</p>
+<p align="center"><em>A Swiss piste map for the wall &nbsp; · &nbsp; Three ski days for the lock screen</em></p>
+
+| Where it goes | What to choose |
+| --- | --- |
+| On the wall | **PDF** in portrait or landscape. Choose A4–A1, 30 × 40 to 60 × 80 cm, or 11 × 14 to 24 × 36 in. |
+| In the group chat | **JPG** for a copy everyone can open. |
+| On your lock screen | **Phone** gives you a 1080 × 1920 portrait wallpaper in JPG or SVG. |
+| Into a design app | **SVG** keeps the map lines editable. Install IBM Plex Sans and Fondamento for matching type in Illustrator or Inkscape. |
+
+For a large print, check the resolution shown below **Download**. PDF and JPG target 300 dpi, with a limit of
+36 megapixels on desktop and 16 on mobile. SVG keeps the linework sharp at larger sizes.
+
+<details>
+<summary><strong>See the editor in action</strong> · Reorder days, edit the title and switch to a wallpaper</summary>
 
 <a href="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo.mp4">
   <picture>
@@ -17,24 +55,60 @@ browser.
   </picture>
 </a>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/example.jpg" alt="Portrait poster of three Swiss ski resorts" width="25%">
-  <img src="https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/landscape.jpg" alt="Landscape poster with ski tracks at Saas Fee, Stubaier Gletscher and Zinal / Grimentz" width="50%">
-  <img src="https://github.com/user-attachments/assets/e2c80a7c-6d27-4789-94dc-df6c7e1714a8" alt="Phone wallpaper showing the same three ski days" width="20%">
-</p>
+[Download the 54-second demo (MP4)](https://raw.githubusercontent.com/XinyangWuEthz/piste-poster/main/docs/demo.mp4)
 
-## Run it yourself
+</details>
+
+<details>
+<summary><strong>Which activity files can I use?</strong></summary>
+
+- **GPX and FIT** draw your runs and the lifts you took, alongside days skied, distance and vertical descent. You can drop whole folders or gzipped files such as `.fit.gz`. Unpack ZIP archives first.
+- **Garmin Connect CSV** for one ski activity adds distance and descent. Enter the date and resort yourself. The CSV has no coordinates, so it cannot draw a route.
+
+Overlapping ski areas may share a map. The order of the maps follows the first day listed for each resort.
+
+</details>
+
+<details>
+<summary><strong>What stays private?</strong></summary>
+
+Your activity files are read in your browser and never uploaded. Map services receive requests for the resort areas being drawn. They do not receive your track points.
+
+Before drawing a track, Piste Poster trims 300 m from each end and around recording breaks. A break means a gap of at least 30 minutes, or at least 5 minutes if recording resumes near the same spot. Check the preview for any details you want to keep private before you share it.
+
+</details>
+
+**[Make your own poster →](https://xinyangwuethz.github.io/ski/make/)** · [Explore 40 ski days across nine Alpine regions in the Ski Atlas](https://xinyangwuethz.github.io/ski/)
+
+## For developers
+
+[![CI](https://github.com/XinyangWuEthz/piste-poster/actions/workflows/ci.yml/badge.svg)](https://github.com/XinyangWuEthz/piste-poster/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/piste-poster.svg)](https://www.npmjs.com/package/piste-poster)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+<details>
+<summary><strong>Run locally or deploy a static site</strong></summary>
+
+Use Node.js 24 and npm. CI also runs on Node.js 20.
 
 ```bash
 git clone https://github.com/XinyangWuEthz/piste-poster.git
 cd piste-poster
-npm install
+npm ci
 npm run dev
 ```
 
-`npm run build` writes a static site to `dist/` that works from any path.
+Run `npm test` for the test suite and `npm run build` to generate a static site in `dist/`. You can serve it from a subdirectory.
 
-## Put it in your own site
+The drawing modules in [src/](src/) are plain JavaScript with no DOM or Node.js dependencies. The editor lives in [src/browser/](src/browser/).
+Imports under `piste-poster/lib/<name>.mjs` are internal and may change in any release.
+
+</details>
+
+<details>
+<summary><strong>Embed the editor in your site</strong></summary>
+
+Use a bundler such as Vite that supports CSS imports and `new URL('…', import.meta.url)`.
 
 ```bash
 npm install piste-poster
@@ -51,8 +125,7 @@ npm install piste-poster
 </script>
 ```
 
-This needs a bundler that handles CSS imports and `new URL('…', import.meta.url)`, such as Vite. Vite's dev server must
-not pre-bundle the package, because it looks for its worker, fonts and resort list next to its own files:
+For Vite, keep the package out of dependency pre-bundling so the editor can find its worker, fonts and resort list alongside its own files.
 
 ```js
 // vite.config.js
@@ -64,65 +137,41 @@ export default {
 };
 ```
 
-`mount(element, options)` returns a function that stops the tool and puts the element back as it was; call it when a
-single-page app leaves the page. The options are:
+`mount(element, options)` returns a cleanup function. Call it when leaving the page in a single-page app to stop background work and restore the original element. Mount one editor per page.
 
-| Option | Default |
+| Option | Behaviour |
 | --- | --- |
-| `heading` | `Ski poster` |
-| `intro` | A sentence on what the tool does. This is inserted as HTML, so never pass text from visitors. |
-| `fonts` | `{ plex, plexExt, fondamento }`, the URLs of the woff2 files embedded in downloads. The package's own for any you leave out. |
-| `resortsUrl` | The URL of the resort list. The package's own. |
+| `heading` | Defaults to `Ski poster`. |
+| `intro` | Replaces the default introduction. Use trusted HTML only. Never pass visitor input here. |
+| `fonts` | Pass WOFF2 URLs as `{ plex, plexExt, fondamento }` for downloads. Omitted fonts use the bundled files. |
+| `resortsUrl` | Overrides the bundled resort list URL. |
 
-To render the page at build time, put `posterHtml({ heading, intro })` inside an element with the class `piste-poster`
-and call `mount` on it in the browser. It then uses the markup that is already there. There can be one tool per page.
+For static rendering, place `posterHtml({ heading, intro })` inside an element with the class `piste-poster`.
+Call `mount` on that element in the browser to reuse the markup.
 
-All styles sit under `.piste-poster`. It draws no background; the paper colour is `#fbfaf7`. If your site has a fixed
-header or a footer, set `--poster-top` (where the preview sticks) and `--poster-chrome` (the height to keep free around
-it), on `:root` or any element around the tool. Leave out `fonts.css` if you already serve IBM Plex Sans and Fondamento.
+Styles are scoped to `.piste-poster`. The background is transparent so you can match the paper with `#fbfaf7`.
+For fixed headers or footers, set `--poster-top` (sticky preview offset) and `--poster-chrome` (total space to reserve) on a parent element or `:root`.
+You can omit `fonts.css` if your site already serves IBM Plex Sans and Fondamento.
 
-## What it does
+</details>
 
-- **Your days.** Drop GPX or FIT files (also gzipped, and whole folders, but not zip archives). Each day is matched to a
-  resort, and its runs and lifts are drawn over grey pistes with the days, distance and descent. Every resort
-  has a map of its own; two share one only if at least half of the smaller one's area lies in the other. The first and
-  last 300 m of a track are cut off, so a poster does not show where you stayed. The same goes for the 300 m around a
-  break in the recording: 30 minutes or more, or 5 minutes or more if it goes on at the same place.
-- **Garmin CSV.** The CSV that Garmin Connect exports for one ski activity adds its numbers. It has no positions and no
-  date, so you set the date and the resort yourself.
-- **Your words.** Click any text on the preview to change it. Only the data credit is fixed, because OpenStreetMap's
-  licence requires it.
-- **Paper.** A4 to A1, 30 × 40 to 60 × 80 cm and 11 × 14 to 24 × 36 in, portrait or landscape, or a phone screen.
-- **Files.** PDF, JPG or SVG. PDF and JPG aim for 300 dpi, up to 36 megapixels on a computer and 16 on a phone.
+<details>
+<summary><strong>Map data and resort index</strong></summary>
 
-## Privacy
-
-There is no server of its own. Your files are read in the browser and never uploaded. The map requests contain only the
-areas of the chosen resorts.
-
-## Data
-
-- Pistes, lifts and peaks: OpenStreetMap, fetched from public Overpass servers (`src/overpass.mjs`). They are shared and
-  sometimes busy; the tool tries them in turn and keeps answers for 30 days. For a busy site, run your own.
-- Terrain: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
-- Resort list: [OpenSkiMap](https://openskimap.org). To rebuild it, download
-  `https://tiles.openskimap.org/geojson/ski_areas.geojson` and run:
+- **Pistes, lifts and peaks** come from [OpenStreetMap](https://www.openstreetmap.org/copyright) via [public Overpass servers](src/overpass.mjs). The editor tries them in turn and caches responses for 30 days. Use your own instance for high traffic.
+- **Contours and mountain views** use [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
+- **Resort search** uses a bundled index derived from [OpenSkiMap](https://openskimap.org/). To refresh it, download [ski_areas.geojson](https://tiles.openskimap.org/geojson/ski_areas.geojson) and supply the download date.
 
 ```bash
 npm run resorts -- --in ski_areas.geojson --out data/resorts.json --date YYYY-MM-DD
 ```
 
-## Development
+</details>
 
-```bash
-npm test
-```
+## Licence and credits
 
-The drawing code in `src/` is plain JavaScript without DOM or Node code; the page is in `src/browser/`. The modules can be
-imported as `piste-poster/lib/<name>.mjs`, but they may change in any release.
+Code by [Xinyang Wu](https://xinyangwuethz.github.io/) under the [MIT licence](LICENSE).
+The [resort index](data/README.md) is © OpenStreetMap contributors under the Open Database License.
+[IBM Plex Sans and Fondamento](fonts/) use the SIL Open Font License.
 
-## Licence
-
-The code is [MIT](LICENSE). `data/resorts.json` is under the [Open Database License](data/README.md), © OpenStreetMap
-contributors. IBM Plex Sans and Fondamento are under the SIL Open Font License (`fonts/`). Posters carry the credit for
-their map data; keep it when you share them.
+Please keep the map credits on posters you print or share.
