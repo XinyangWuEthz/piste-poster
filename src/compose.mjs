@@ -4,7 +4,7 @@
 // Draws into the boxes of layoutPoster / layoutMaps, on the layout's page (1000 × 1414.2 page units for the poster
 // and all maps; a single map's page is cut to that map).
 import { PALETTE, PISTE_COLOURS } from './style.mjs';
-import { LIFT_LAYER } from './lines.mjs';
+import { LIFT_LAYER, withoutInk } from './lines.mjs';
 import { labelBox, labelSide, letters, placeLabels } from './labels.mjs';
 import { PAGE } from './layout.mjs';
 import { TRACK_PISTES, RIDE_LAYER, TRACK_RUN_WIDTH, amounts } from './tracks.mjs';
@@ -337,7 +337,8 @@ function drawPanel(cell, panel, texts, { phone, design, title }) {
   const contour = phone ? (atlas ? 1.3 : 1.1) : atlas ? 0.83 : LINE;
   const terrain = panelTerrain(id, cell, panel.terrainSvg, view, contour / scale);
   const line = phone ? (panel.tracked ? 1.2 : 1.6) : atlas ? 0.85 : LINE;
-  const lines = nest(inlineLineStyles(scopeIds(panel.linesSvg, `${id}l`), line / scale, atlas ? 1.13 : phone ? 1.4 : 1), m, view);
+  const drawing = phone ? withoutInk(panel.linesSvg) : panel.linesSvg;
+  const lines = nest(inlineLineStyles(scopeIds(drawing, `${id}l`), line / scale, atlas ? 1.13 : phone ? 1.4 : 1), m, view);
   const map = terrain + lines;
   if (phone) return map;
   // Marks and the scale bar stay in the route's frame.

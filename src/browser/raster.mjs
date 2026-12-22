@@ -26,6 +26,38 @@ export async function browserPng({ width, height, rgba }) {
   return `data:image/png;base64,${bytesToBase64(new Uint8Array(await blob.arrayBuffer()))}`;
 }
 
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/** Calls sample() until it has given the same value `same` times in a row, `pause` ms apart → true; false once `limit`
+ *  ms have passed without that. */
+export async function steady(sample, { same = 6, pause = 100, limit = 10_000 } = {}) {
+  const end = performance.now() + limit;
+  let last = sample();
+  for (let alike = 1; alike < same;) {
+    if (performance.now() > end) return false;
+    await wait(pause);
+    const next = sample();
+    alike = next === last ? alike + 1 : 1;
+    last = next;
+  }
+  return true;
+}
+
+// Safari calls an SVG image decoded before the fonts and pictures inside it are there, and starts on the fonts only
+// when it is first drawn. So it is drawn small until nothing more appears; the first full drawing could lack its texts.
+async function drawnInFull(img, width, height) {
+  const k = 480 / Math.max(width, height), canvas = document.createElement('canvas');
+  const w = canvas.width = Math.ceil(width * k), h = canvas.height = Math.ceil(height * k);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  return steady(() => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    let hash = 0;
+    for (const v of new Uint32Array(ctx.getImageData(0, 0, w, h).data.buffer)) hash = (Math.imul(hash, 31) + v) | 0;
+    return hash;
+  });
+}
+
 // Main thread: SVG markup -> image Blob (PNG, or `type` such as image/jpeg at `quality`) of exactly width x height.
 // The SVG needs width/height (or a viewBox) and may embed fonts and images as data URLs.
 export async function rasterise(svg, width, height, { type = 'image/png', quality } = {}) {
@@ -34,6 +66,7 @@ export async function rasterise(svg, width, height, { type = 'image/png', qualit
     const img = new Image();
     img.src = url;
     await img.decode();
+    await drawnInFull(img, width, height);
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;

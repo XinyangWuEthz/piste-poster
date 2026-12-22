@@ -10,6 +10,10 @@ const INK_FILTER = `<filter id="ink" x="-2%" y="-2%" width="104%" height="104%">
   + `<feColorMatrix in="v" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" result="va"/>`
   + `<feComposite in="b" in2="va" operator="in"/></filter>`;
 
+/** A linesSvg drawing without the hand-drawn look. For small maps: Safari draws a filter at a lower resolution than the
+ *  lines around it, so there the ink turns into a blur. */
+export const withoutInk = svg => svg.replace(INK_FILTER, '').replaceAll('<g filter="url(#ink)">', '<g>');
+
 // The Atlas lift style: dotted grey. Width and opacity are strings so they print as they always have.
 export const LIFT_LAYER = { name: 'lifts', stroke: PALETTE.lift, width: '1.25', dash: '.1 5', opacity: '.75' };
 export const runLayer = (width = 2.8, opacity = 0.3) => ({ name: 'runs', stroke: PALETTE.klein, width, opacity, linejoin: 'round', ink: true });

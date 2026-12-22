@@ -139,3 +139,23 @@ test('phone terrain and lines zoom together, keeping outlying lift and run point
   for (const [, px, py] of points) assert.ok(+px >= x && +px <= x + width && +py >= y && +py <= y + height);
   assert.deepEqual(views(previewSvg({ ...opts, page: pageFor('A2') })), [[0, 0, w, h], [0, 0, w, h]]);
 });
+
+// Safari draws an SVG filter at a lower resolution than the lines around it, which blurs the small phone maps.
+test('phone maps draw their pistes and runs without the ink filter; paper keeps it', () => {
+  const runs = [[{ lon: 10.02, lat: 46.99 }, { lon: 10.05, lat: 47.02 }]];
+  const own = [{ ...days[0], drawn: { runs, lifts: [] } }];
+  for (const design of ['atlas', 'stats']) {
+    for (const days of [own, []]) {
+      const svg = id => posterSvg({
+        plan: planPoster(picks.slice(0, 1), days), days, page: pageFor(id, 'portrait', design),
+        terrain: new Map(), pistes: new Map(), title: 'West', fonts: { plex: '', fondamento: '' },
+      });
+      const screen = svg('phone'), paper = svg('A2'), name = `${design}, ${days.length} days`;
+      assert.doesNotMatch(screen, /-ink\b/, name);
+      assert.match(paper, /<filter id="poster-p0l-ink"/, name);
+      assert.match(paper, /filter="url\(#poster-p0l-ink\)"/, name);
+      const run = /<g [^>]*stroke="#1237B0"[^>]*><path d="M[^"]+"\/><\/g>/;
+      assert.equal(run.test(screen), days.length > 0, `${name}: the run is still drawn`);
+    }
+  }
+});
